@@ -70,6 +70,7 @@ public class DataInitializer implements CommandLineRunner {
                 .description("Highlights from the weekend game #topbins")
                 .likesCount(1240)
                 .aiMetadata("{\"skeletons\": []}") // Mock JSON
+                .status(ReelStatus.READY)
                 .build();
         reelRepository.save(r1);
 

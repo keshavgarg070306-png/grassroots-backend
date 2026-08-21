@@ -19,7 +19,7 @@ public class ReelService {
     private final InteractionRepository interactionRepository;
 
     public List<ReelResponse> getTalentFeed(User currentUser) {
-        List<Reel> reels = reelRepository.findAllByOrderByCreatedAtDesc();
+        List<Reel> reels = reelRepository.findByStatusOrderByCreatedAtDesc(ReelStatus.READY);
         return reels.stream()
                 .map(reel -> mapToResponse(reel, currentUser))
                 .collect(Collectors.toList());

@@ -55,12 +55,13 @@ public class ReelServiceTest {
                 .description("Check this out")
                 .likesCount(10)
                 .sharesCount(2)
+                .status(ReelStatus.READY)
                 .build();
     }
 
     @Test
     void getTalentFeed_UnauthenticatedUser_ReturnsFeedWithoutLikesByMe() {
-        when(reelRepository.findAllByOrderByCreatedAtDesc()).thenReturn(List.of(mockReel));
+        when(reelRepository.findByStatusOrderByCreatedAtDesc(ReelStatus.READY)).thenReturn(List.of(mockReel));
 
         List<ReelResponse> response = reelService.getTalentFeed(null);
 
@@ -73,7 +74,7 @@ public class ReelServiceTest {
 
     @Test
     void getTalentFeed_AuthenticatedUser_ReturnsFeedWithLikesByMe() {
-        when(reelRepository.findAllByOrderByCreatedAtDesc()).thenReturn(List.of(mockReel));
+        when(reelRepository.findByStatusOrderByCreatedAtDesc(ReelStatus.READY)).thenReturn(List.of(mockReel));
         when(interactionRepository.existsByUserAndReelAndType(mockUser, mockReel, InteractionType.LIKE))
                 .thenReturn(true);
 

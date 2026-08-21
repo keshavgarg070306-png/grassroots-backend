@@ -36,6 +36,11 @@ public class Reel {
     @Builder.Default
     private Integer sharesCount = 0;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    @Builder.Default
+    private ReelStatus status = ReelStatus.PENDING;
+
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime createdAt;
