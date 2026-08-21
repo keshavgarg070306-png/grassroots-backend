@@ -4,7 +4,6 @@ import com.grassroots.dto.ShortlistRequest;
 import com.grassroots.dto.ShortlistResponse;
 import com.grassroots.entity.*;
 import com.grassroots.repository.AthleteRepository;
-import com.grassroots.repository.NotificationRepository;
 import com.grassroots.repository.ShortlistRepository;
 import com.grassroots.repository.UserRepository;
 import org.junit.jupiter.api.AfterEach;
@@ -40,7 +39,7 @@ public class ShortlistServiceTest {
     private UserRepository userRepository;
 
     @Mock
-    private NotificationRepository notificationRepository;
+    private NotificationService notificationService;
 
     @Mock
     private PdfGeneratorService pdfGeneratorService;
@@ -118,7 +117,12 @@ public class ShortlistServiceTest {
         assertEquals("Great keeper", response.getNote());
         assertEquals("Jane Athlete", response.getAthleteName());
         verify(shortlistRepository).save(any(Shortlist.class));
-        verify(notificationRepository).save(any(Notification.class));
+        verify(notificationService).createNotification(
+                eq(mockAthlete.getUser()),
+                eq("New Scout Interest"),
+                eq("A Senior Scout has added you to their Shortlist."),
+                eq("SHORTLIST")
+        );
     }
 
     @Test

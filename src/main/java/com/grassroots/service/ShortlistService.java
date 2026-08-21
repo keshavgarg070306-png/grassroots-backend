@@ -5,12 +5,11 @@ import com.grassroots.dto.ShortlistResponse;
 import com.grassroots.entity.Athlete;
 import com.grassroots.entity.Shortlist;
 import com.grassroots.entity.User;
-import com.grassroots.entity.Notification;
+import com.grassroots.service.NotificationService;
 import com.grassroots.repository.AthleteRepository;
-import com.grassroots.repository.NotificationRepository;
 import com.grassroots.repository.ShortlistRepository;
 import com.grassroots.repository.UserRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -25,9 +24,10 @@ public class ShortlistService {
     private final ShortlistRepository shortlistRepository;
     private final AthleteRepository athleteRepository;
     private final UserRepository userRepository;
-    private final NotificationRepository notificationRepository;
+    private final NotificationService notificationService;
     private final PdfGeneratorService pdfGeneratorService;
 
+    @Transactional
     public ShortlistResponse addToShortlist(Long athleteId, ShortlistRequest request) {
         User scout   = currentUser();
         Athlete athlete = athleteRepository.findById(athleteId)
@@ -46,12 +46,12 @@ public class ShortlistService {
         Shortlist savedEntry = shortlistRepository.save(entry);
 
         // Notify the Athlete
-        notificationRepository.save(Notification.builder()
-                .user(athlete.getUser())
-                .title("New Scout Interest")
-                .message("A Senior Scout has added you to their Shortlist.")
-                .type("SHORTLIST")
-                .build());
+        notificationService.createNotification(
+                athlete.getUser(),
+                "New Scout Interest",
+                "A Senior Scout has added you to their Shortlist.",
+                "SHORTLIST"
+        );
 
         return toResponse(savedEntry);
     }
