@@ -12,16 +12,27 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
+
 import java.util.stream.Collectors;
+
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class AthleteService {
 
     private final AthleteRepository athleteRepository;
     private final UserRepository userRepository;
     private final PerformanceMetricRepository metricRepository;
 
+    @Caching(evict = {
+        @CacheEvict(value = "athleteProfiles", key = "#result.id"),
+        @CacheEvict(value = "searchResults", allEntries = true)
+    })
     public AthleteProfileResponse createOrUpdateProfile(AthleteProfileRequest request) {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         User user = userRepository.findByEmail(email)
@@ -43,12 +54,15 @@ public class AthleteService {
         return toResponse(athleteRepository.save(athlete));
     }
 
+    @Cacheable(value = "athleteProfiles", key = "#id")
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public AthleteProfileResponse getAthleteById(Long id) {
         Athlete athlete = athleteRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Athlete profile not found with id: " + id));
         return toResponse(athlete);
     }
 
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public AthleteProfileResponse getCurrentAthleteProfile() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         User user = userRepository.findByEmail(email)

@@ -12,10 +12,16 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import com.grassroots.dto.CustomPage;
+import org.springframework.cache.annotation.Cacheable;
+
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class SearchService {
 
     private final AthleteRepository athleteRepository;
@@ -24,7 +30,8 @@ public class SearchService {
      * Paginated search with optional sport / state / ageGroup filters.
      * Blank strings are treated the same as null (filter ignored).
      */
-    public Page<AthleteSearchResponse> searchAthletes(
+    @Cacheable(value = "searchResults")
+    public CustomPage<AthleteSearchResponse> searchAthletes(
             String sport,
             String state,
             String ageGroup,
@@ -46,9 +53,10 @@ public class SearchService {
         }
 
         PageRequest pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
-        return athleteRepository
+        Page<AthleteSearchResponse> resultPage = athleteRepository
                 .searchAthletes(sportParam, stateParam, ageGroupParam, pageable)
                 .map(this::toSearchResponse);
+        return new CustomPage<>(resultPage.getContent(), resultPage.getPageable(), resultPage.getTotalElements());
     }
 
     /**
