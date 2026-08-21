@@ -7,6 +7,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -52,5 +54,17 @@ public class ShortlistController {
     @Operation(summary = "Get all scouts who shortlisted the current athlete")
     public ResponseEntity<List<ShortlistResponse>> getScoutsWhoShortlistedMe() {
         return ResponseEntity.ok(shortlistService.getScoutsWhoShortlistedMe());
+    }
+
+    @GetMapping("/export")
+    @PreAuthorize("hasRole('SCOUT')")
+    @Operation(summary = "Export the scout's shortlist as a PDF report")
+    public ResponseEntity<byte[]> exportShortlist() {
+        byte[] pdfBytes = shortlistService.exportShortlistPdf();
+        String filename = "scout_shortlist.pdf";
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdfBytes);
     }
 }

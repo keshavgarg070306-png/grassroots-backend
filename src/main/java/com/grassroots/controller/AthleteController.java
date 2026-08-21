@@ -3,8 +3,11 @@ package com.grassroots.controller;
 import com.grassroots.dto.AthleteProfileRequest;
 import com.grassroots.dto.AthleteProfileResponse;
 import com.grassroots.service.AthleteService;
+import com.grassroots.service.PdfGeneratorService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 public class AthleteController {
 
     private final AthleteService athleteService;
+    private final PdfGeneratorService pdfGeneratorService;
 
     /**
      * Create or update the authenticated athlete's profile.
@@ -44,5 +48,20 @@ public class AthleteController {
     @PreAuthorize("hasRole('ATHLETE')")
     public ResponseEntity<AthleteProfileResponse> getCurrentAthleteProfile() {
         return ResponseEntity.ok(athleteService.getCurrentAthleteProfile());
+    }
+
+    /**
+     * Export the athlete's profile as a PDF report.
+     * Requires authentication.
+     */
+    @GetMapping("/{id}/export")
+    public ResponseEntity<byte[]> exportAthleteProfile(@PathVariable Long id) {
+        AthleteProfileResponse athlete = athleteService.getAthleteById(id);
+        byte[] pdfBytes = pdfGeneratorService.generateAthleteProfilePdf(athlete);
+        String filename = athlete.getName().replaceAll("[^a-zA-Z0-9]", "_") + "_profile.pdf";
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdfBytes);
     }
 }

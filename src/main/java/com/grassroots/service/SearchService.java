@@ -32,8 +32,8 @@ public class SearchService {
             int size
     ) {
         // Normalise blanks to null so the JPQL "IS NULL" check skips the filter
-        String sportParam    = StringUtils.hasText(sport)    ? sport.trim()    : null;
-        String stateParam    = StringUtils.hasText(state)    ? state.trim()    : null;
+        String sportParam = StringUtils.hasText(sport) ? sport.trim() : null;
+        String stateParam = StringUtils.hasText(state) ? state.trim() : null;
         AgeGroup ageGroupParam = null;
         if (StringUtils.hasText(ageGroup)) {
             try {
@@ -61,7 +61,7 @@ public class SearchService {
                 .toList();
     }
 
-    // ── Mappers ──────────────────────────────────────────────────────────────
+    // Mappers
 
     private AthleteSearchResponse toSearchResponse(Athlete a) {
         return AthleteSearchResponse.builder()

@@ -23,9 +23,10 @@ import java.util.List;
 public class ShortlistService {
 
     private final ShortlistRepository shortlistRepository;
-    private final AthleteRepository   athleteRepository;
-    private final UserRepository      userRepository;
+    private final AthleteRepository athleteRepository;
+    private final UserRepository userRepository;
     private final NotificationRepository notificationRepository;
+    private final PdfGeneratorService pdfGeneratorService;
 
     public ShortlistResponse addToShortlist(Long athleteId, ShortlistRequest request) {
         User scout   = currentUser();
@@ -89,7 +90,13 @@ public class ShortlistService {
                 .toList();
     }
 
-    // ── Helpers ──────────────────────────────────────────────────────────────
+    public byte[] exportShortlistPdf() {
+        User scout = currentUser();
+        List<ShortlistResponse> shortlist = getMyShortlist();
+        return pdfGeneratorService.generateShortlistPdf(scout.getName(), shortlist);
+    }
+
+    // Helpers
 
     private User currentUser() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
