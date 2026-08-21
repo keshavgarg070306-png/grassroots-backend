@@ -17,7 +17,7 @@ Grassroots Radar is a sports recruitment platform designed to help scouts find a
 To run this project locally, ensure you have the following installed:
 - **Java JDK 22**
 - **Apache Maven 3.9+**
-- **Docker & Docker Compose** (for running PostgreSQL database container)
+- **Docker & Docker Compose** (for running PostgreSQL and Redis database containers)
 
 ---
 
@@ -42,6 +42,8 @@ cp .env.example .env
 | `JWT_SECRET` | Base64-encoded signing key for JWT tokens | *See .env.example* |
 | `JWT_EXPIRATION` | Expiration time of JWT tokens in milliseconds | `86400000` (24 hours) |
 | `CLOUDINARY_URL` | Cloudinary API access credentials | `cloudinary://key:secret@cloud_name` |
+| `REDIS_HOST` | Redis cache hostname | `localhost` |
+| `REDIS_PORT` | Redis cache port | `6379` |
 
 ---
 
@@ -49,22 +51,26 @@ cp .env.example .env
 
 ### Option 1: Running without Docker (Using In-Memory H2 DB)
 
-By default, the application runs on the `default` profile, which uses an in-memory H2 database. This is the easiest way to start up without local Postgres setup:
+By default, the application runs on the `default` profile, which uses an in-memory H2 database. Note that a running Redis instance is required for local caching:
 
 1. **Verify your `.env` exists** (the application loads `.env` automatically via `dotenv-java` at startup).
-2. **Run the Spring Boot application**:
+2. **Start Redis locally** (or spin up only the Redis container):
+   ```bash
+   docker-compose up -d redis
+   ```
+3. **Run the Spring Boot application**:
    ```bash
    mvn spring-boot:run
    ```
-3. The server will start on port `8080`.
-4. Swagger UI will be accessible at: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
-5. H2 Database Console will be accessible at: [http://localhost:8080/h2-console](http://localhost:8080/h2-console) (JDBC URL: `jdbc:h2:mem:grassroots_db`, Username: `sa`, Password: *empty*).
+4. The server will start on port `8080`.
+5. Swagger UI will be accessible at: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
+6. H2 Database Console will be accessible at: [http://localhost:8080/h2-console](http://localhost:8080/h2-console) (JDBC URL: `jdbc:h2:mem:grassroots_db`, Username: `sa`, Password: *empty*).
 
-### Option 2: Running with Docker (Using PostgreSQL)
+### Option 2: Running with Docker (Using PostgreSQL & Redis)
 
-To simulate the production environment with a real PostgreSQL database:
+To simulate the production environment with active databases:
 
-1. **Spin up the Postgres container**:
+1. **Spin up Postgres and Redis containers**:
    ```bash
    docker-compose up -d
    ```
@@ -84,9 +90,22 @@ To simulate the production environment with a real PostgreSQL database:
 
 ---
 
+## WebSocket Real-Time Notifications
+
+The backend exposes a STOMP over WebSocket connection endpoint at `/ws` using SockJS. When notifications are triggered (e.g., shortlisting), the payload is pushed to `/topic/notifications/{userId}`.
+
+### Client Reconnection Strategy
+
+Since mobile/web connections are frequently interrupted, the client must implement a robust reconnection handler:
+1. **Exponential Backoff**: Avoid DDOS-ing the backend with connection retries. Implement exponential backoff (e.g., retry after 1s, 2s, 4s, 8s, up to a maximum of 30s).
+2. **Heartbeats**: Configure STOMP heartbeats (e.g., 10,000ms incoming/outgoing) to detect silent connection drops quickly.
+3. **State Resynchronization**: Upon reconnecting, the client should query the REST endpoint `GET /api/notifications` to fetch any missed notifications that were persisted in the database during the disconnection period.
+
+---
+
 ## How to Run the Test Suite
 
-The test suite runs entirely with an in-memory H2 database, requiring no external databases or running containers.
+The test suite runs entirely with an in-memory H2 database and a mock/simple in-memory cache manager, requiring no running external databases or containers.
 
 ### Execute Tests
 To compile the code, execute all tests, and check status, run:
