@@ -67,7 +67,7 @@ public class JwtFilter extends OncePerRequestFilter {
                 }
             }
         } catch (Exception e) {
-            // Invalid token — continue without authentication
+            org.slf4j.LoggerFactory.getLogger(JwtFilter.class).error("JWT Filter Authentication error: {}", e.getMessage(), e);
         }
 
         filterChain.doFilter(request, response);

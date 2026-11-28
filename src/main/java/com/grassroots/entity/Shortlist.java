@@ -11,7 +11,10 @@ import java.time.LocalDateTime;
     name = "shortlists",
     uniqueConstraints = @UniqueConstraint(columnNames = {"scout_id", "athlete_id"})
 )
-@Data
+@Getter
+@Setter
+@ToString(exclude = {"scout", "athlete"})
+@EqualsAndHashCode(of = "id")
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder

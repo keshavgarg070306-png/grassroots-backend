@@ -75,8 +75,8 @@ public class ReelServiceTest {
     @Test
     void getTalentFeed_AuthenticatedUser_ReturnsFeedWithLikesByMe() {
         when(reelRepository.findByStatusOrderByCreatedAtDesc(ReelStatus.READY)).thenReturn(List.of(mockReel));
-        when(interactionRepository.existsByUserAndReelAndType(mockUser, mockReel, InteractionType.LIKE))
-                .thenReturn(true);
+        when(interactionRepository.findLikedReelIdsByUserAndReels(eq(mockUser.getId()), anyList()))
+                .thenReturn(java.util.Set.of(200L));
 
         List<ReelResponse> response = reelService.getTalentFeed(mockUser);
 
@@ -93,9 +93,8 @@ public class ReelServiceTest {
 
         reelService.toggleLike(200L, mockUser);
 
-        assertEquals(11, mockReel.getLikesCount());
         verify(interactionRepository).save(any(Interaction.class));
-        verify(reelRepository).save(mockReel);
+        verify(reelRepository).syncLikesCount(200L);
     }
 
     @Test
@@ -112,9 +111,8 @@ public class ReelServiceTest {
 
         reelService.toggleLike(200L, mockUser);
 
-        assertEquals(9, mockReel.getLikesCount());
         verify(interactionRepository).delete(interaction);
-        verify(reelRepository).save(mockReel);
+        verify(reelRepository).syncLikesCount(200L);
     }
 
     @Test
@@ -123,6 +121,43 @@ public class ReelServiceTest {
 
         assertThrows(RuntimeException.class, () -> reelService.toggleLike(999L, mockUser));
         verify(interactionRepository, never()).save(any());
-        verify(reelRepository, never()).save(any());
+        verify(reelRepository, never()).syncLikesCount(anyLong());
+    }
+
+    @Test
+    void likeReel_Idempotent_SavesWhenNotLiked() {
+        when(reelRepository.findById(200L)).thenReturn(Optional.of(mockReel));
+        when(interactionRepository.existsByUserAndReelAndType(mockUser, mockReel, InteractionType.LIKE))
+                .thenReturn(false);
+
+        reelService.likeReel(200L, mockUser);
+
+        verify(interactionRepository).save(any(Interaction.class));
+        verify(reelRepository).syncLikesCount(200L);
+    }
+
+    @Test
+    void likeReel_Idempotent_NoOpWhenAlreadyLiked() {
+        when(reelRepository.findById(200L)).thenReturn(Optional.of(mockReel));
+        when(interactionRepository.existsByUserAndReelAndType(mockUser, mockReel, InteractionType.LIKE))
+                .thenReturn(true);
+
+        reelService.likeReel(200L, mockUser);
+
+        verify(interactionRepository, never()).save(any(Interaction.class));
+        verify(reelRepository).syncLikesCount(200L);
+    }
+
+    @Test
+    void unlikeReel_Idempotent_DeletesWhenLiked() {
+        when(reelRepository.findById(200L)).thenReturn(Optional.of(mockReel));
+        Interaction interaction = Interaction.builder().id(300L).user(mockUser).reel(mockReel).type(InteractionType.LIKE).build();
+        when(interactionRepository.findByUserAndReelAndType(mockUser, mockReel, InteractionType.LIKE))
+                .thenReturn(Optional.of(interaction));
+
+        reelService.unlikeReel(200L, mockUser);
+
+        verify(interactionRepository).delete(interaction);
+        verify(reelRepository).syncLikesCount(200L);
     }
 }

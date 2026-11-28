@@ -13,6 +13,11 @@ public class ShortlistResponse {
     private String note;
     private LocalDateTime shortlistedAt;
 
+    // Scout info (when viewed by athlete)
+    private Long scoutId;
+    private String scoutName;
+    private String scoutEmail;
+
     // Athlete snapshot
     private Long athleteId;
     private String athleteName;

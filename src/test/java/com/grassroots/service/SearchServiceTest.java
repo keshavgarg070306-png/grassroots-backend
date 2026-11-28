@@ -93,8 +93,28 @@ public class SearchServiceTest {
     }
 
     @Test
+    void searchAthletes_NegativePage_ThrowsIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class, () ->
+                searchService.searchAthletes("Football", "Illinois", "U19", -1, 10));
+    }
+
+    @Test
+    void searchAthletes_InvalidSize_ThrowsIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class, () ->
+                searchService.searchAthletes("Football", "Illinois", "U19", 0, 150));
+    }
+
+    @Test
     void getMapPins_HappyPath_ReturnsList() {
-        when(athleteRepository.findAllForMap()).thenReturn(List.of(mockAthlete));
+        MapPinResponse pin = MapPinResponse.builder()
+                .id(100L)
+                .name("Jane Athlete")
+                .sport("Football")
+                .city("Chicago")
+                .latitude(41.8781)
+                .longitude(-87.6298)
+                .build();
+        when(athleteRepository.findMapPins(null, null, null, null)).thenReturn(List.of(pin));
 
         List<MapPinResponse> pins = searchService.getMapPins();
 
@@ -103,5 +123,24 @@ public class SearchServiceTest {
         assertEquals("Jane Athlete", pins.get(0).getName());
         assertEquals(41.8781, pins.get(0).getLatitude());
         assertEquals(-87.6298, pins.get(0).getLongitude());
+    }
+
+    @Test
+    void getMapPins_WithBoundingBox_ReturnsFilteredPins() {
+        MapPinResponse pin = MapPinResponse.builder()
+                .id(100L)
+                .name("Jane Athlete")
+                .sport("Football")
+                .city("Chicago")
+                .latitude(41.8781)
+                .longitude(-87.6298)
+                .build();
+        when(athleteRepository.findMapPins(40.0, 42.0, -88.0, -86.0)).thenReturn(List.of(pin));
+
+        List<MapPinResponse> pins = searchService.getMapPins(40.0, 42.0, -88.0, -86.0);
+
+        assertNotNull(pins);
+        assertEquals(1, pins.size());
+        verify(athleteRepository).findMapPins(40.0, 42.0, -88.0, -86.0);
     }
 }

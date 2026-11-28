@@ -11,4 +11,6 @@ import java.util.List;
 public interface PerformanceMetricRepository extends JpaRepository<PerformanceMetric, Long> {
     List<PerformanceMetric> findByAthleteOrderByTimestampDesc(Athlete athlete);
     List<PerformanceMetric> findByAthleteAndMetricTypeOrderByTimestampDesc(Athlete athlete, String metricType);
+    List<PerformanceMetric> findByAthleteIdOrderByTimestampDesc(Long athleteId);
+    List<PerformanceMetric> findByAthleteId(Long athleteId);
 }

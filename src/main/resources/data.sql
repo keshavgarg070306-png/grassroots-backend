@@ -1,16 +1,16 @@
 -- --- USERS (Password is 'password' for all) ---
-INSERT INTO users (id, name, email, password_hash, role) VALUES 
-(100, 'Arjun Singh', 'arjun@example.com', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7uqqQyS', 'ATHLETE'),
-(101, 'Ishaan Khatri', 'ishaan@example.com', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7uqqQyS', 'ATHLETE'),
-(102, 'Rohan Mehra', 'rohan@example.com', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7uqqQyS', 'ATHLETE'),
-(103, 'Siddharth Nair', 'sid@example.com', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7uqqQyS', 'ATHLETE'),
-(104, 'Kabir Verma', 'kabir@example.com', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7uqqQyS', 'ATHLETE'),
-(105, 'Aditya Reddy', 'aditya@example.com', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7uqqQyS', 'ATHLETE'),
-(106, 'Aryan Khan', 'aryan@example.com', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7uqqQyS', 'ATHLETE'),
-(107, 'Vihaan Joshi', 'vihaan@example.com', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7uqqQyS', 'ATHLETE'),
-(108, 'Devansh Gupta', 'dev@example.com', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7uqqQyS', 'ATHLETE'),
-(109, 'Pranav Rao', 'pranav@example.com', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7uqqQyS', 'ATHLETE'),
-(200, 'Senior Scout', 'scout@example.com', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7uqqQyS', 'SCOUT');
+INSERT INTO users (id, name, email, password_hash, role, email_verified, provider) VALUES 
+(100, 'Arjun Singh', 'arjun@example.com', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7uqqQyS', 'ATHLETE', true, 'LOCAL'),
+(101, 'Ishaan Khatri', 'ishaan@example.com', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7uqqQyS', 'ATHLETE', true, 'LOCAL'),
+(102, 'Rohan Mehra', 'rohan@example.com', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7uqqQyS', 'ATHLETE', true, 'LOCAL'),
+(103, 'Siddharth Nair', 'sid@example.com', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7uqqQyS', 'ATHLETE', true, 'LOCAL'),
+(104, 'Kabir Verma', 'kabir@example.com', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7uqqQyS', 'ATHLETE', true, 'LOCAL'),
+(105, 'Aditya Reddy', 'aditya@example.com', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7uqqQyS', 'ATHLETE', true, 'LOCAL'),
+(106, 'Aryan Khan', 'aryan@example.com', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7uqqQyS', 'ATHLETE', true, 'LOCAL'),
+(107, 'Vihaan Joshi', 'vihaan@example.com', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7uqqQyS', 'ATHLETE', true, 'LOCAL'),
+(108, 'Devansh Gupta', 'dev@example.com', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7uqqQyS', 'ATHLETE', true, 'LOCAL'),
+(109, 'Pranav Rao', 'pranav@example.com', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7uqqQyS', 'ATHLETE', true, 'LOCAL'),
+(200, 'Senior Scout', 'scout@example.com', '$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00DMxs.7uqqQyS', 'SCOUT', true, 'LOCAL');
 
 -- --- ATHLETES (Map coordinates set to major Indian cities) ---
 INSERT INTO athletes (id, user_id, sport, age_group, city, state, bio, latitude, longitude, created_at) VALUES 

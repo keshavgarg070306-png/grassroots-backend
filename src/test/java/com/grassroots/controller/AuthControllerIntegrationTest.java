@@ -29,109 +29,109 @@ import org.springframework.test.context.ActiveProfiles;
 @Transactional
 public class AuthControllerIntegrationTest {
 
-    @Autowired
-    private MockMvc mockMvc;
+        @Autowired
+        private MockMvc mockMvc;
 
-    @Autowired
-    private UserRepository userRepository;
+        @Autowired
+        private UserRepository userRepository;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+        @Autowired
+        private PasswordEncoder passwordEncoder;
 
-    @Autowired
-    private ObjectMapper objectMapper;
+        @Autowired
+        private ObjectMapper objectMapper;
 
-    private RegisterRequest registerRequest;
-    private LoginRequest loginRequest;
+        private RegisterRequest registerRequest;
+        private LoginRequest loginRequest;
 
-    @BeforeEach
-    void setUp() {
-        userRepository.deleteAll();
+        @BeforeEach
+        void setUp() {
+                userRepository.deleteAll();
 
-        registerRequest = new RegisterRequest();
-        registerRequest.setName("Jane Doe");
-        registerRequest.setEmail("jane.doe@example.com");
-        registerRequest.setPassword("password123");
-        registerRequest.setRole(Role.ATHLETE);
+                registerRequest = new RegisterRequest();
+                registerRequest.setName("Jane Doe");
+                registerRequest.setEmail("jane.doe@example.com");
+                registerRequest.setPassword("password123");
+                registerRequest.setRole(Role.ATHLETE);
 
-        loginRequest = new LoginRequest();
-        loginRequest.setEmail("jane.doe@example.com");
-        loginRequest.setPassword("password123");
-    }
+                loginRequest = new LoginRequest();
+                loginRequest.setEmail("jane.doe@example.com");
+                loginRequest.setPassword("password123");
+        }
 
-    @Test
-    void register_Success_ReturnsToken() throws Exception {
-        mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(registerRequest)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.token", notNullValue()))
-                .andExpect(jsonPath("$.name").value("Jane Doe"))
-                .andExpect(jsonPath("$.role").value("ATHLETE"));
-    }
+        @Test
+        void register_Success_ReturnsToken() throws Exception {
+                mockMvc.perform(post("/api/auth/register")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(registerRequest)))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.token", notNullValue()))
+                                .andExpect(jsonPath("$.name").value("Jane Doe"))
+                                .andExpect(jsonPath("$.role").value("ATHLETE"));
+        }
 
-    @Test
-    void register_DuplicateEmail_ReturnsInternalServerError() throws Exception {
-        // Save user first
-        User user = User.builder()
-                .name("Jane Doe")
-                .email("jane.doe@example.com")
-                .passwordHash(passwordEncoder.encode("password123"))
-                .role(Role.ATHLETE)
-                .build();
-        userRepository.save(user);
+        @Test
+        void register_DuplicateEmail_ReturnsInternalServerError() throws Exception {
+                // Save user first
+                User user = User.builder()
+                                .name("Jane Doe")
+                                .email("jane.doe@example.com")
+                                .passwordHash(passwordEncoder.encode("password123"))
+                                .role(Role.ATHLETE)
+                                .build();
+                userRepository.save(user);
 
-        // Attempt to register again
-        mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(registerRequest)))
-                .andExpect(status().isInternalServerError()); // default response status for unhandled runtime exception
-    }
+                // Attempt to register again
+                mockMvc.perform(post("/api/auth/register")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(registerRequest)))
+                                .andExpect(status().isBadRequest());
+        }
 
-    @Test
-    void register_InvalidEmail_ReturnsBadRequest() throws Exception {
-        registerRequest.setEmail("invalid-email");
+        @Test
+        void register_InvalidEmail_ReturnsBadRequest() throws Exception {
+                registerRequest.setEmail("invalid-email");
 
-        mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(registerRequest)))
-                .andExpect(status().isBadRequest());
-    }
+                mockMvc.perform(post("/api/auth/register")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(registerRequest)))
+                                .andExpect(status().isBadRequest());
+        }
 
-    @Test
-    void login_Success_ReturnsToken() throws Exception {
-        User user = User.builder()
-                .name("Jane Doe")
-                .email("jane.doe@example.com")
-                .passwordHash(passwordEncoder.encode("password123"))
-                .role(Role.ATHLETE)
-                .build();
-        userRepository.save(user);
+        @Test
+        void login_Success_ReturnsToken() throws Exception {
+                User user = User.builder()
+                                .name("Jane Doe")
+                                .email("jane.doe@example.com")
+                                .passwordHash(passwordEncoder.encode("password123"))
+                                .role(Role.ATHLETE)
+                                .build();
+                userRepository.save(user);
 
-        mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(loginRequest)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.token", notNullValue()))
-                .andExpect(jsonPath("$.name").value("Jane Doe"))
-                .andExpect(jsonPath("$.role").value("ATHLETE"));
-    }
+                mockMvc.perform(post("/api/auth/login")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(loginRequest)))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.token", notNullValue()))
+                                .andExpect(jsonPath("$.name").value("Jane Doe"))
+                                .andExpect(jsonPath("$.role").value("ATHLETE"));
+        }
 
-    @Test
-    void login_InvalidCredentials_ReturnsUnauthorized() throws Exception {
-        User user = User.builder()
-                .name("Jane Doe")
-                .email("jane.doe@example.com")
-                .passwordHash(passwordEncoder.encode("password123"))
-                .role(Role.ATHLETE)
-                .build();
-        userRepository.save(user);
+        @Test
+        void login_InvalidCredentials_ReturnsUnauthorized() throws Exception {
+                User user = User.builder()
+                                .name("Jane Doe")
+                                .email("jane.doe@example.com")
+                                .passwordHash(passwordEncoder.encode("password123"))
+                                .role(Role.ATHLETE)
+                                .build();
+                userRepository.save(user);
 
-        loginRequest.setPassword("wrong_password");
+                loginRequest.setPassword("wrong_password");
 
-        mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(loginRequest)))
-                .andExpect(status().isForbidden()); // Spring security throws authentication exception which defaults to Forbidden/Unauthorized depending on config
-    }
+                mockMvc.perform(post("/api/auth/login")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(loginRequest)))
+                                .andExpect(status().isUnauthorized());
+        }
 }

@@ -1,5 +1,6 @@
 package com.grassroots.service;
 
+import com.grassroots.ai.EmbeddingService;
 import com.grassroots.dto.AthleteProfileRequest;
 import com.grassroots.dto.AthleteProfileResponse;
 import com.grassroots.entity.Athlete;
@@ -8,6 +9,7 @@ import com.grassroots.repository.AthleteRepository;
 import com.grassroots.repository.PerformanceMetricRepository;
 import com.grassroots.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
@@ -28,6 +30,9 @@ public class AthleteService {
     private final AthleteRepository athleteRepository;
     private final UserRepository userRepository;
     private final PerformanceMetricRepository metricRepository;
+
+    @Autowired(required = false)
+    private EmbeddingService embeddingService;
 
     @Caching(evict = {
         @CacheEvict(value = "athleteProfiles", key = "#result.id"),
@@ -51,15 +56,22 @@ public class AthleteService {
         athlete.setLatitude(request.getLatitude());
         athlete.setLongitude(request.getLongitude());
 
-        return toResponse(athleteRepository.save(athlete));
+        Athlete savedAthlete = athleteRepository.save(athlete);
+
+        // Sync embedding vector when profile is created/updated
+        if (embeddingService != null) {
+            embeddingService.indexAthlete(savedAthlete);
+        }
+
+        return toResponse(savedAthlete, true);
     }
 
     @Cacheable(value = "athleteProfiles", key = "#id")
     @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public AthleteProfileResponse getAthleteById(Long id) {
         Athlete athlete = athleteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Athlete profile not found with id: " + id));
-        return toResponse(athlete);
+                .orElseThrow(() -> new com.grassroots.exception.ResourceNotFoundException("Athlete profile not found with id: " + id));
+        return toResponse(athlete, false);
     }
 
     @org.springframework.transaction.annotation.Transactional(readOnly = true)
@@ -69,12 +81,48 @@ public class AthleteService {
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
         Athlete athlete = athleteRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new RuntimeException("No profile found for current user"));
+                .orElseThrow(() -> new com.grassroots.exception.ResourceNotFoundException("No profile found for current user"));
 
-        return toResponse(athlete);
+        return toResponse(athlete, true);
+    }
+
+    @Caching(evict = {
+        @CacheEvict(value = "athleteProfiles", key = "#result.id"),
+        @CacheEvict(value = "searchResults", allEntries = true)
+    })
+    public AthleteProfileResponse saveMetrics(java.util.List<AthleteProfileResponse.MetricDTO> metrics) {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+
+        Athlete athlete = athleteRepository.findByUserId(user.getId())
+                .orElseThrow(() -> new com.grassroots.exception.ResourceNotFoundException("No profile found for current user"));
+
+        if (metrics != null && !metrics.isEmpty()) {
+            for (AthleteProfileResponse.MetricDTO dto : metrics) {
+                if (dto.getType() != null && dto.getValue() != null) {
+                    com.grassroots.entity.PerformanceMetric pm = com.grassroots.entity.PerformanceMetric.builder()
+                            .athlete(athlete)
+                            .metricType(dto.getType().toUpperCase())
+                            .metricValue(dto.getValue())
+                            .build();
+                    metricRepository.save(pm);
+                }
+            }
+        }
+
+        if (embeddingService != null) {
+            embeddingService.indexAthlete(athlete);
+        }
+
+        return toResponse(athlete, true);
     }
 
     private AthleteProfileResponse toResponse(Athlete athlete) {
+        return toResponse(athlete, false);
+    }
+
+    private AthleteProfileResponse toResponse(Athlete athlete, boolean includePrivateInfo) {
         var metrics = metricRepository.findByAthleteOrderByTimestampDesc(athlete).stream()
                 .map(m -> AthleteProfileResponse.MetricDTO.builder()
                         .type(m.getMetricType())
@@ -87,7 +135,7 @@ public class AthleteService {
                 .id(athlete.getId())
                 .userId(athlete.getUser().getId())
                 .name(athlete.getUser().getName())
-                .email(athlete.getUser().getEmail())
+                .email(includePrivateInfo ? athlete.getUser().getEmail() : null)
                 .sport(athlete.getSport())
                 .ageGroup(athlete.getAgeGroup())
                 .city(athlete.getCity())

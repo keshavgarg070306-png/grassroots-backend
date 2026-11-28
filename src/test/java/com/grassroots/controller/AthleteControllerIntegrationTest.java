@@ -133,13 +133,14 @@ public class AthleteControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(athlete.getId()))
                 .andExpect(jsonPath("$.name").value("Jane Athlete"))
-                .andExpect(jsonPath("$.sport").value("Basketball"));
+                .andExpect(jsonPath("$.sport").value("Basketball"))
+                .andExpect(jsonPath("$.email").doesNotExist());
     }
 
     @Test
-    void getAthleteById_NotFound_ReturnsInternalServerError() throws Exception {
+    void getAthleteById_NotFound_ReturnsNotFound() throws Exception {
         mockMvc.perform(get("/api/athletes/9999"))
-                .andExpect(status().isInternalServerError());
+                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -161,10 +162,10 @@ public class AthleteControllerIntegrationTest {
     }
 
     @Test
-    void getCurrentAthleteProfile_NoProfile_ReturnsInternalServerError() throws Exception {
+    void getCurrentAthleteProfile_NoProfile_ReturnsNotFound() throws Exception {
         mockMvc.perform(get("/api/athletes/me")
                         .header("Authorization", "Bearer " + athleteToken))
-                .andExpect(status().isInternalServerError());
+                .andExpect(status().isNotFound());
     }
 
     @Test

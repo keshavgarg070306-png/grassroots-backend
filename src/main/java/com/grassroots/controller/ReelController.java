@@ -40,6 +40,24 @@ public class ReelController {
         return ResponseEntity.ok().build();
     }
 
+    @PutMapping("/{id}/like")
+    @Operation(summary = "Idempotent like a reel")
+    public ResponseEntity<Void> likeReel(@PathVariable Long id) {
+        User user = getCurrentUser();
+        if (user == null) return ResponseEntity.status(401).build();
+        reelService.likeReel(id, user);
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/{id}/like")
+    @Operation(summary = "Idempotent unlike a reel")
+    public ResponseEntity<Void> unlikeReel(@PathVariable Long id) {
+        User user = getCurrentUser();
+        if (user == null) return ResponseEntity.status(401).build();
+        reelService.unlikeReel(id, user);
+        return ResponseEntity.ok().build();
+    }
+
     private User getCurrentUser() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository.findByEmail(email).orElse(null);

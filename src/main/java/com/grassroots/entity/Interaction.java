@@ -10,7 +10,10 @@ import java.time.LocalDateTime;
 @Table(name = "interactions", uniqueConstraints = {
     @UniqueConstraint(columnNames = {"user_id", "reel_id", "type"})
 })
-@Data
+@Getter
+@Setter
+@ToString(exclude = {"user", "reel"})
+@EqualsAndHashCode(of = "id")
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder

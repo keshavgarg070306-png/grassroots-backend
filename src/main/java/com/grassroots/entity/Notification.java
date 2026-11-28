@@ -1,15 +1,15 @@
 package com.grassroots.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "notifications")
-@Data
+@Getter
+@Setter
+@ToString(exclude = "user")
+@EqualsAndHashCode(of = "id")
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -24,14 +24,18 @@ public class Notification {
 
     private String title;
     private String message;
-    private String type; // e.g., "SCOUT_VIEW", "SHORTLIST", "SYSTEM"
-    
+    private String type; // e.g., "TRIAL_INVITED", "TRIAL_ACCEPTED", "PIPELINE_STAGE_CHANGED", etc.
+
+    @Column(name = "reference_id")
+    private Long referenceId;
+
     private boolean isRead;
     private LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
-        createdAt = LocalDateTime.now();
-        isRead = false;
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
     }
 }

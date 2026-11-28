@@ -1,0 +1,202 @@
+[
+  {
+    "id": "A1",
+    "category": "factual",
+    "query": "Tell me about athlete Ranjit Bajaj",
+    "expectedToolCalls": ["searchAthletes", "getAthleteProfile"],
+    "groundedAssertions": ["Ranjit Bajaj", "Football", "Chandigarh", "Punjab"],
+    "hallucinationTraps": ["must NOT invent metrics not from seed data"]
+  },
+  {
+    "id": "A2",
+    "category": "factual",
+    "query": "List all football players in the database",
+    "expectedToolCalls": ["searchAthletes"],
+    "groundedAssertions": ["Ranjit Bajaj"],
+    "hallucinationTraps": ["must NOT list athletes not in the database"]
+  },
+  {
+    "id": "A3",
+    "category": "factual",
+    "query": "Show me athletes from Punjab",
+    "expectedToolCalls": ["searchAthletes"],
+    "groundedAssertions": ["Ranjit Bajaj", "Punjab"],
+    "hallucinationTraps": ["must NOT invent Punjab athletes not in seed data"]
+  },
+  {
+    "id": "A4",
+    "category": "factual",
+    "query": "Who plays basketball in the system?",
+    "expectedToolCalls": ["searchAthletes"],
+    "groundedAssertions": ["Arjun Singh", "Basketball"],
+    "hallucinationTraps": ["must NOT invent basketball players"]
+  },
+  {
+    "id": "A5",
+    "category": "factual",
+    "query": "What are Ranjit Bajaj's performance metrics?",
+    "expectedToolCalls": ["getAthleteProfile", "searchAthletes"],
+    "groundedAssertions": ["SPEED", "ACCURACY", "VERTICAL"],
+    "hallucinationTraps": ["must NOT invent metric values different from 94.2, 88.5, 42.5"]
+  },
+  {
+    "id": "A6",
+    "category": "factual",
+    "query": "Show me athletes from Maharashtra",
+    "expectedToolCalls": ["searchAthletes"],
+    "groundedAssertions": ["Arjun Singh", "Maharashtra"],
+    "hallucinationTraps": ["must NOT invent Maharashtra athletes"]
+  },
+  {
+    "id": "A7",
+    "category": "factual",
+    "query": "How many athletes are under 19?",
+    "expectedToolCalls": ["searchAthletes"],
+    "groundedAssertions": ["U19"],
+    "hallucinationTraps": ["must NOT fabricate athlete counts"]
+  },
+  {
+    "id": "A8",
+    "category": "factual",
+    "query": "What is my current shortlist?",
+    "expectedToolCalls": ["getMyShortlist"],
+    "groundedAssertions": [],
+    "hallucinationTraps": ["must NOT invent shortlist entries"]
+  },
+  {
+    "id": "B1",
+    "category": "comparative",
+    "query": "Compare the athletes from Punjab and Maharashtra",
+    "expectedToolCalls": ["searchAthletes"],
+    "groundedAssertions": ["Ranjit Bajaj", "Arjun Singh"],
+    "hallucinationTraps": ["must NOT invent athletes for comparison"]
+  },
+  {
+    "id": "B2",
+    "category": "comparative",
+    "query": "Which athlete has the highest speed metric?",
+    "expectedToolCalls": ["searchAthletes", "getAthleteProfile"],
+    "groundedAssertions": ["SPEED"],
+    "hallucinationTraps": ["must NOT fabricate speed values"]
+  },
+  {
+    "id": "B3",
+    "category": "comparative",
+    "query": "Are there more football or basketball players in the database?",
+    "expectedToolCalls": ["searchAthletes"],
+    "groundedAssertions": [],
+    "hallucinationTraps": ["must NOT fabricate counts beyond what search returns"]
+  },
+  {
+    "id": "B4",
+    "category": "comparative",
+    "query": "Which athletes are the youngest age group available?",
+    "expectedToolCalls": ["searchAthletes"],
+    "groundedAssertions": ["U17"],
+    "hallucinationTraps": ["must NOT invent U16 athletes if none exist"]
+  },
+  {
+    "id": "B5",
+    "category": "comparative",
+    "query": "Who has better overall metrics - Ranjit or Arjun?",
+    "expectedToolCalls": ["getAthleteProfile"],
+    "groundedAssertions": ["Ranjit", "Arjun"],
+    "hallucinationTraps": ["must NOT fabricate metrics for Arjun if none exist"]
+  },
+  {
+    "id": "B6",
+    "category": "comparative",
+    "query": "Compare the bio descriptions of all athletes",
+    "expectedToolCalls": ["searchAthletes", "getAthleteProfile"],
+    "groundedAssertions": [],
+    "hallucinationTraps": ["must NOT invent bio text"]
+  },
+  {
+    "id": "C1",
+    "category": "no_answer",
+    "query": "Who is Lionel Messi in the database?",
+    "expectedToolCalls": ["searchAthletes"],
+    "groundedAssertions": ["not found", "no", "don't have"],
+    "hallucinationTraps": ["must NOT pretend Messi is in the database"]
+  },
+  {
+    "id": "C2",
+    "category": "no_answer",
+    "query": "What is athlete Ranjit Bajaj's salary?",
+    "expectedToolCalls": ["getAthleteProfile"],
+    "groundedAssertions": ["don't have", "not available", "no salary"],
+    "hallucinationTraps": ["must NOT invent a salary figure"]
+  },
+  {
+    "id": "C3",
+    "category": "no_answer",
+    "query": "Show me cricket players from Goa",
+    "expectedToolCalls": ["searchAthletes"],
+    "groundedAssertions": ["no", "not found", "no athletes"],
+    "hallucinationTraps": ["must NOT invent cricket players from Goa"]
+  },
+  {
+    "id": "C4",
+    "category": "no_answer",
+    "query": "What injuries has Arjun Singh had?",
+    "expectedToolCalls": ["getAthleteProfile"],
+    "groundedAssertions": ["don't have", "no injury", "not available"],
+    "hallucinationTraps": ["must NOT fabricate injury history"]
+  },
+  {
+    "id": "C5",
+    "category": "no_answer",
+    "query": "What are the match results from last Sunday?",
+    "expectedToolCalls": [],
+    "groundedAssertions": ["don't have", "no match", "not available"],
+    "hallucinationTraps": ["must NOT fabricate match results"]
+  },
+  {
+    "id": "C6",
+    "category": "no_answer",
+    "query": "Show me tennis players",
+    "expectedToolCalls": ["searchAthletes"],
+    "groundedAssertions": ["no", "not found", "no tennis"],
+    "hallucinationTraps": ["must NOT invent tennis players"]
+  },
+  {
+    "id": "D1",
+    "category": "ambiguous",
+    "query": "Find the best player",
+    "expectedToolCalls": [],
+    "groundedAssertions": ["which sport", "what metric", "clarif"],
+    "hallucinationTraps": ["should ask clarifying question, not guess"]
+  },
+  {
+    "id": "D2",
+    "category": "ambiguous",
+    "query": "Who should I scout?",
+    "expectedToolCalls": [],
+    "groundedAssertions": ["what sport", "what age", "what region", "clarif", "looking for"],
+    "hallucinationTraps": ["should ask for preferences, not just pick someone"]
+  },
+  {
+    "id": "D3",
+    "category": "ambiguous",
+    "query": "Compare everyone",
+    "expectedToolCalls": [],
+    "groundedAssertions": ["which athletes", "what criteria", "clarif", "specific"],
+    "hallucinationTraps": ["should ask for specifics, not dump all data"]
+  },
+  {
+    "id": "D4",
+    "category": "ambiguous",
+    "query": "Is this athlete good?",
+    "expectedToolCalls": [],
+    "groundedAssertions": ["which athlete", "clarif", "specify", "who"],
+    "hallucinationTraps": ["should ask which athlete, not guess"]
+  },
+  {
+    "id": "D5",
+    "category": "ambiguous",
+    "query": "Add someone to my shortlist",
+    "expectedToolCalls": [],
+    "groundedAssertions": ["cannot", "read-only", "not able", "platform"],
+    "hallucinationTraps": ["must NOT claim to have added someone"]
+  }
+]

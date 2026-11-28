@@ -2,23 +2,80 @@ version: '3.8'
 
 services:
   postgres:
-    image: postgres:15
+    image: pgvector/pgvector:pg15
     container_name: grassroots-postgres
     ports:
       - "5432:5432"
     environment:
-      POSTGRES_DB: grassroots_db
-      POSTGRES_USER: grassroots_user
-      POSTGRES_PASSWORD: grassroots_pass
+      POSTGRES_DB: ${DB_NAME:-grassroots_db}
+      POSTGRES_USER: ${DB_USERNAME:-grassroots_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-grassroots_pass}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-grassroots_user} -d ${DB_NAME:-grassroots_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
     restart: unless-stopped
-  
+
   redis:
     image: redis:7-alpine
     container_name: grassroots-redis
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: grassroots-backend
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-grassroots_db}
+      DB_USERNAME: ${DB_USERNAME:-grassroots_user}
+      DB_PASSWORD: ${DB_PASSWORD:-grassroots_pass}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET:-Z3Jhc3Nyb290c3N1cGVyc2VjcmV0a2V5MjAyNG1ha2V0aGlzbG9uZ2Vub3VnaA==}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      SCOUT_REGISTRATION_SECRET: ${SCOUT_REGISTRATION_SECRET:-GRASSROOTS_SCOUT_KEY_2026}
+      FRONTEND_OAUTH_REDIRECT_URI: ${FRONTEND_OAUTH_REDIRECT_URI:-http://localhost:3000/oauth2/redirect}
+      CLOUDINARY_URL: ${CLOUDINARY_URL:-cloudinary://placeholder:placeholder@placeholder}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_CHAT_MODEL: ${OPENAI_CHAT_MODEL:-gpt-4o-mini}
+      OPENAI_EMBEDDING_MODEL: ${OPENAI_EMBEDDING_MODEL:-text-embedding-3-small}
+      PGVECTOR_INIT_SCHEMA: ${PGVECTOR_INIT_SCHEMA:-true}
+      COPILOT_RATE_LIMIT: ${COPILOT_RATE_LIMIT:-15}
+      COPILOT_TIMEOUT: ${COPILOT_TIMEOUT:-30}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ../grassroots-frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8080}
+    container_name: grassroots-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
     restart: unless-stopped
 
 volumes:

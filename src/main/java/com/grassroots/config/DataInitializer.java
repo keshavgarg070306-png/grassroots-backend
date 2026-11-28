@@ -8,8 +8,6 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-
 @Component
 @Profile("!prod & !test")
 @RequiredArgsConstructor
@@ -23,71 +21,87 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (userRepository.count() > 0) return;
+        // 1. Create Athlete Ranjit (Cricket)
+        if (!userRepository.existsByEmail("ranjit@example.com")) {
+            User u1 = User.builder()
+                    .name("Ranjit Bajaj")
+                    .email("ranjit@example.com")
+                    .passwordHash(passwordEncoder.encode("password"))
+                    .role(Role.ATHLETE)
+                    .emailVerified(true)
+                    .provider("LOCAL")
+                    .build();
+            userRepository.save(u1);
 
-        // 1. Create Athletes
-        User u1 = User.builder()
-                .name("Ranjit Bajaj")
-                .email("ranjit@example.com")
-                .passwordHash(passwordEncoder.encode("password"))
-                .role(Role.ATHLETE)
-                .build();
-        userRepository.save(u1);
+            Athlete a1 = Athlete.builder()
+                    .user(u1)
+                    .sport("Cricket")
+                    .ageGroup(AgeGroup.U19)
+                    .city("Chandigarh")
+                    .state("Punjab")
+                    .bio("Top-order batsman with elite cover drive, high strike rate, and crisp footwork.")
+                    .build();
+            athleteRepository.save(a1);
 
-        Athlete a1 = Athlete.builder()
-                .user(u1)
-                .sport("Football")
-                .ageGroup(AgeGroup.U19)
-                .city("Chandigarh")
-                .state("Punjab")
-                .bio("Top prospect forward with explosive speed and clinical finishing.")
-                .build();
-        athleteRepository.save(a1);
+            Reel r1 = Reel.builder()
+                    .athlete(a1)
+                    .videoUrl("https://res.cloudinary.com/demo/video/upload/v1631530605/sample.mp4")
+                    .description("Cover Drive & Front Foot Defense against 140km/h pace in State Semis #cricket")
+                    .likesCount(1240)
+                    .aiMetadata("{\"sport\":\"Cricket\",\"scoutTier\":\"Tier-1 Elite Prospect\"}")
+                    .status(ReelStatus.READY)
+                    .build();
+            reelRepository.save(r1);
 
-        User u2 = User.builder()
-                .name("Arjun Singh")
-                .email("arjun@example.com")
-                .passwordHash(passwordEncoder.encode("password"))
-                .role(Role.ATHLETE)
-                .build();
-        userRepository.save(u2);
+            metricRepository.save(PerformanceMetric.builder().athlete(a1).metricType("STRIKE_RATE").metricValue(148.0).build());
+            metricRepository.save(PerformanceMetric.builder().athlete(a1).metricType("BOWLING_SPEED").metricValue(134.0).build());
+            metricRepository.save(PerformanceMetric.builder().athlete(a1).metricType("SHOT_PRECISION").metricValue(94.0).build());
+            metricRepository.save(PerformanceMetric.builder().athlete(a1).metricType("POWER_HITTING").metricValue(92.0).build());
+            metricRepository.save(PerformanceMetric.builder().athlete(a1).metricType("FIELDING_REFLEX").metricValue(96.0).build());
+            metricRepository.save(PerformanceMetric.builder().athlete(a1).metricType("TACTICAL_IQ").metricValue(90.0).build());
+        }
 
-        Athlete a2 = Athlete.builder()
-                .user(u2)
-                .sport("Basketball")
-                .ageGroup(AgeGroup.U17)
-                .city("Mumbai")
-                .state("Maharashtra")
-                .bio("Elite point guard with exceptional vision and ball handling.")
-                .build();
-        athleteRepository.save(a2);
+        // 2. Create Athlete Arjun (Football)
+        if (!userRepository.existsByEmail("arjun@example.com")) {
+            User u2 = User.builder()
+                    .name("Arjun Singh")
+                    .email("arjun@example.com")
+                    .passwordHash(passwordEncoder.encode("password"))
+                    .role(Role.ATHLETE)
+                    .emailVerified(true)
+                    .provider("LOCAL")
+                    .build();
+            userRepository.save(u2);
 
+            Athlete a2 = Athlete.builder()
+                    .user(u2)
+                    .sport("Football")
+                    .ageGroup(AgeGroup.U19)
+                    .city("Mumbai")
+                    .state("Maharashtra")
+                    .bio("Forward striker with explosive first-step acceleration and dipping instep shots.")
+                    .build();
+            athleteRepository.save(a2);
 
-        // 2. Create Reels
-        Reel r1 = Reel.builder()
-                .athlete(a1)
-                .videoUrl("https://res.cloudinary.com/demo/video/upload/v1631530605/sample.mp4")
-                .description("Highlights from the weekend game #topbins")
-                .likesCount(1240)
-                .aiMetadata("{\"skeletons\": []}") // Mock JSON
-                .status(ReelStatus.READY)
-                .build();
-        reelRepository.save(r1);
+            metricRepository.save(PerformanceMetric.builder().athlete(a2).metricType("SPRINT_SPEED").metricValue(92.0).build());
+            metricRepository.save(PerformanceMetric.builder().athlete(a2).metricType("STAMINA").metricValue(88.0).build());
+            metricRepository.save(PerformanceMetric.builder().athlete(a2).metricType("AGILITY").metricValue(91.0).build());
+            metricRepository.save(PerformanceMetric.builder().athlete(a2).metricType("SHOT_POWER").metricValue(89.0).build());
+        }
 
-        // 3. Create Performance Metrics
-        metricRepository.save(PerformanceMetric.builder().athlete(a1).metricType("SPEED").metricValue(94.2).build());
-        metricRepository.save(PerformanceMetric.builder().athlete(a1).metricType("ACCURACY").metricValue(88.5).build());
-        metricRepository.save(PerformanceMetric.builder().athlete(a1).metricType("VERTICAL").metricValue(42.5).build());
+        // 3. Create Scout Jose
+        if (!userRepository.existsByEmail("jose@gmail.com")) {
+            User s1 = User.builder()
+                    .name("Senior Scout Jose")
+                    .email("jose@gmail.com")
+                    .passwordHash(passwordEncoder.encode("password"))
+                    .role(Role.SCOUT)
+                    .emailVerified(true)
+                    .provider("LOCAL")
+                    .build();
+            userRepository.save(s1);
+        }
 
-        // 4. Create Scouts
-        User s1 = User.builder()
-                .name("Senior Scout Jose")
-                .email("jose@gmail.com")
-                .passwordHash(passwordEncoder.encode("password"))
-                .role(Role.SCOUT)
-                .build();
-        userRepository.save(s1);
-
-        System.out.println("Mock data initialized (including Scouts)!");
+        System.out.println("Demo seed accounts successfully ensured (verified)! Ranjit Bajaj set to Cricket.");
     }
 }

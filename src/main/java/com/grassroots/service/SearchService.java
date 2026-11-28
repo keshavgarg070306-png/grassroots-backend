@@ -29,6 +29,7 @@ public class SearchService {
     /**
      * Paginated search with optional sport / state / ageGroup filters.
      * Blank strings are treated the same as null (filter ignored).
+     * Enforces page and size parameter validation and deterministic sorting.
      */
     @Cacheable(value = "searchResults")
     public CustomPage<AthleteSearchResponse> searchAthletes(
@@ -36,8 +37,14 @@ public class SearchService {
             String state,
             String ageGroup,
             int page,
-            int size
-    ) {
+            int size) {
+        if (page < 0) {
+            throw new IllegalArgumentException("Page index must not be less than zero");
+        }
+        if (size <= 0 || size > 100) {
+            throw new IllegalArgumentException("Page size must be between 1 and 100");
+        }
+
         // Normalise blanks to null so the JPQL "IS NULL" check skips the filter
         String sportParam = StringUtils.hasText(sport) ? sport.trim() : null;
         String stateParam = StringUtils.hasText(state) ? state.trim() : null;
@@ -48,11 +55,13 @@ public class SearchService {
             } catch (IllegalArgumentException e) {
                 throw new IllegalArgumentException(
                         "Invalid ageGroup value: '" + ageGroup +
-                        "'. Valid values: U16, U17, U19, U23, SENIOR");
+                                "'. Valid values: U16, U17, U19, U23, SENIOR");
             }
         }
 
-        PageRequest pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        // Deterministic sorting: newest first, secondary sort on primary key ID
+        PageRequest pageable = PageRequest.of(page, size,
+                Sort.by("createdAt").descending().and(Sort.by("id").descending()));
         Page<AthleteSearchResponse> resultPage = athleteRepository
                 .searchAthletes(sportParam, stateParam, ageGroupParam, pageable)
                 .map(this::toSearchResponse);
@@ -60,13 +69,18 @@ public class SearchService {
     }
 
     /**
-     * Returns all athletes with geo-coordinates for map pin rendering.
+     * Returns athletes with geo-coordinates for map pin rendering.
+     * Uses optimized DTO projection without full entity or collection loading.
      */
     public List<MapPinResponse> getMapPins() {
-        return athleteRepository.findAllForMap()
-                .stream()
-                .map(this::toMapPin)
-                .toList();
+        return getMapPins(null, null, null, null);
+    }
+
+    /**
+     * Viewport-aware bounding box query for map pin rendering.
+     */
+    public List<MapPinResponse> getMapPins(Double minLat, Double maxLat, Double minLng, Double maxLng) {
+        return athleteRepository.findMapPins(minLat, maxLat, minLng, maxLng);
     }
 
     // Mappers
@@ -81,17 +95,6 @@ public class SearchService {
                 .state(a.getState())
                 .photoUrl(a.getPhotoUrl())
                 .videoUrl(a.getVideoUrl())
-                .latitude(a.getLatitude())
-                .longitude(a.getLongitude())
-                .build();
-    }
-
-    private MapPinResponse toMapPin(Athlete a) {
-        return MapPinResponse.builder()
-                .id(a.getId())
-                .name(a.getUser().getName())
-                .sport(a.getSport())
-                .city(a.getCity())
                 .latitude(a.getLatitude())
                 .longitude(a.getLongitude())
                 .build();

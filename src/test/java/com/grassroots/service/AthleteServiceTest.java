@@ -124,6 +124,7 @@ public class AthleteServiceTest {
         assertNotNull(response);
         assertEquals(100L, response.getId());
         assertEquals("Jane Athlete", response.getName());
+        assertNull(response.getEmail(), "Public profile must not expose athlete email");
     }
 
     @Test

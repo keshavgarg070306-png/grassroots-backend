@@ -31,10 +31,10 @@ public class ShortlistService {
     public ShortlistResponse addToShortlist(Long athleteId, ShortlistRequest request) {
         User scout   = currentUser();
         Athlete athlete = athleteRepository.findById(athleteId)
-                .orElseThrow(() -> new RuntimeException("Athlete not found: " + athleteId));
+                .orElseThrow(() -> new com.grassroots.exception.ResourceNotFoundException("Athlete not found: " + athleteId));
 
         if (shortlistRepository.existsByScoutIdAndAthleteId(scout.getId(), athleteId)) {
-            throw new RuntimeException("Athlete is already in your shortlist");
+            throw new IllegalStateException("Athlete is already in your shortlist");
         }
 
         Shortlist entry = Shortlist.builder()
@@ -43,14 +43,21 @@ public class ShortlistService {
                 .note(request != null ? request.getNote() : null)
                 .build();
 
-        Shortlist savedEntry = shortlistRepository.save(entry);
+        Shortlist savedEntry;
+        try {
+            savedEntry = shortlistRepository.save(entry);
+            shortlistRepository.flush();
+        } catch (org.springframework.dao.DataIntegrityViolationException e) {
+            throw new IllegalStateException("Athlete is already in your shortlist");
+        }
 
-        // Notify the Athlete
-        notificationService.createNotification(
+        // Atomically notify the Athlete — if notification fails, the entire transaction rolls back
+        notificationService.createNotificationRequired(
                 athlete.getUser(),
                 "New Scout Interest",
                 "A Senior Scout has added you to their Shortlist.",
-                "SHORTLIST"
+                "SHORTLIST",
+                savedEntry.getId()
         );
 
         return toResponse(savedEntry);
@@ -84,8 +91,11 @@ public class ShortlistService {
                         .shortlistId(s.getId())
                         .shortlistedAt(s.getCreatedAt())
                         .athleteId(athlete.getId())
-                        .athleteName(s.getScout().getName()) // Using athleteName field for Scout Name in this context
-                        .sport("Scout Connection")
+                        .athleteName(athlete.getUser().getName())
+                        .scoutId(s.getScout().getId())
+                        .scoutName(s.getScout().getName())
+                        .scoutEmail(s.getScout().getEmail())
+                        .sport(athlete.getSport())
                         .build())
                 .toList();
     }

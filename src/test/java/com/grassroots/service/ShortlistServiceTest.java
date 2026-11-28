@@ -117,12 +117,12 @@ public class ShortlistServiceTest {
         assertEquals("Great keeper", response.getNote());
         assertEquals("Jane Athlete", response.getAthleteName());
         verify(shortlistRepository).save(any(Shortlist.class));
-        verify(notificationService).createNotification(
+        verify(notificationService).createNotificationRequired(
                 eq(mockAthlete.getUser()),
                 eq("New Scout Interest"),
                 eq("A Senior Scout has added you to their Shortlist."),
-                eq("SHORTLIST")
-        );
+                eq("SHORTLIST"),
+                eq(500L));
     }
 
     @Test
@@ -132,8 +132,8 @@ public class ShortlistServiceTest {
         when(athleteRepository.findById(100L)).thenReturn(Optional.of(mockAthlete));
         when(shortlistRepository.existsByScoutIdAndAthleteId(scoutUser.getId(), mockAthlete.getId())).thenReturn(true);
 
-        RuntimeException exception = assertThrows(RuntimeException.class, () ->
-                shortlistService.addToShortlist(100L, shortlistRequest));
+        RuntimeException exception = assertThrows(RuntimeException.class,
+                () -> shortlistService.addToShortlist(100L, shortlistRequest));
 
         assertEquals("Athlete is already in your shortlist", exception.getMessage());
         verify(shortlistRepository, never()).save(any(Shortlist.class));
@@ -165,8 +165,8 @@ public class ShortlistServiceTest {
         when(userRepository.findByEmail("scout@example.com")).thenReturn(Optional.of(scoutUser));
         when(shortlistRepository.existsByScoutIdAndAthleteId(scoutUser.getId(), 100L)).thenReturn(false);
 
-        RuntimeException exception = assertThrows(RuntimeException.class, () ->
-                shortlistService.removeFromShortlist(100L));
+        RuntimeException exception = assertThrows(RuntimeException.class,
+                () -> shortlistService.removeFromShortlist(100L));
 
         assertEquals("Athlete is not in your shortlist", exception.getMessage());
         verify(shortlistRepository, never()).deleteByScoutIdAndAthleteId(anyLong(), anyLong());
@@ -196,7 +196,8 @@ public class ShortlistServiceTest {
 
         assertNotNull(list);
         assertEquals(1, list.size());
-        assertEquals("Jose Scout", list.get(0).getAthleteName()); // scout's name mapping in this context
+        assertEquals("Jose Scout", list.get(0).getScoutName());
+        assertEquals("Jane Athlete", list.get(0).getAthleteName());
     }
 
     @Test
@@ -204,7 +205,7 @@ public class ShortlistServiceTest {
         mockAuthentication("scout@example.com");
         when(userRepository.findByEmail("scout@example.com")).thenReturn(Optional.of(scoutUser));
         when(shortlistRepository.findByScoutId(scoutUser.getId())).thenReturn(List.of(shortlistEntry));
-        byte[] expectedPdf = new byte[]{1, 2, 3};
+        byte[] expectedPdf = new byte[] { 1, 2, 3 };
         when(pdfGeneratorService.generateShortlistPdf(eq("Jose Scout"), anyList())).thenReturn(expectedPdf);
 
         byte[] pdfBytes = shortlistService.exportShortlistPdf();

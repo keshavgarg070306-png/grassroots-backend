@@ -64,4 +64,14 @@ public class AthleteController {
                 .contentType(MediaType.APPLICATION_PDF)
                 .body(pdfBytes);
     }
+
+    /**
+     * Save AI-extracted performance metrics for the authenticated athlete.
+     */
+    @PostMapping("/metrics")
+    @PreAuthorize("hasRole('ATHLETE')")
+    public ResponseEntity<AthleteProfileResponse> saveMetrics(
+            @RequestBody java.util.List<AthleteProfileResponse.MetricDTO> metrics) {
+        return ResponseEntity.ok(athleteService.saveMetrics(metrics));
+    }
 }

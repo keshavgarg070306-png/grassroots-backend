@@ -8,11 +8,17 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class CloudinaryConfig {
 
-    @Value("${cloudinary.url}")
+    @Value("${cloudinary.url:}")
     private String cloudinaryUrl;
 
     @Bean
     public Cloudinary cloudinary() {
-        return new Cloudinary(cloudinaryUrl);
+        if (cloudinaryUrl != null 
+                && !cloudinaryUrl.isBlank() 
+                && !cloudinaryUrl.contains("api_key:api_secret")
+                && !cloudinaryUrl.contains("cloud_name")) {
+            return new Cloudinary(cloudinaryUrl);
+        }
+        return null;
     }
 }

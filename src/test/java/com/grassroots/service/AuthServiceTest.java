@@ -31,6 +31,9 @@ public class AuthServiceTest {
     private UserRepository userRepository;
 
     @Mock
+    private com.grassroots.repository.AthleteRepository athleteRepository;
+
+    @Mock
     private PasswordEncoder passwordEncoder;
 
     @Mock
@@ -89,6 +92,13 @@ public class AuthServiceTest {
 
         RuntimeException exception = assertThrows(RuntimeException.class, () -> authService.register(registerRequest));
         assertEquals("Email already exists", exception.getMessage());
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    void register_ScoutRoleWithoutSecret_ThrowsIllegalArgumentException() {
+        registerRequest.setRole(Role.SCOUT);
+        assertThrows(IllegalArgumentException.class, () -> authService.register(registerRequest));
         verify(userRepository, never()).save(any(User.class));
     }
 

@@ -104,7 +104,9 @@ public class PdfGeneratorService {
             rightHeader.setSpacingAfter(8f);
             rightCell.addElement(rightHeader);
 
-            rightCell.addElement(createKeyValuePair("Email Address: ", athlete.getEmail(), labelFont, valueFont));
+            if (athlete.getEmail() != null && !athlete.getEmail().isBlank()) {
+                rightCell.addElement(createKeyValuePair("Email Address: ", athlete.getEmail(), labelFont, valueFont));
+            }
             if (athlete.getVideoUrl() != null && !athlete.getVideoUrl().isEmpty()) {
                 rightCell.addElement(createKeyValuePair("Highlight Video: ", athlete.getVideoUrl(), labelFont, valueFont));
             }
@@ -352,7 +354,7 @@ public class PdfGeneratorService {
         Paragraph p = new Paragraph();
         p.setSpacingAfter(4f);
         p.add(new Chunk(label, labelFont));
-        p.add(new Chunk(value, valueFont));
+        p.add(new Chunk(value != null ? value : "N/A", valueFont));
         return p;
     }
 }

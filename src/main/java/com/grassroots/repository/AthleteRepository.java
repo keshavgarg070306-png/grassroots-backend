@@ -1,5 +1,6 @@
 package com.grassroots.repository;
 
+import com.grassroots.dto.MapPinResponse;
 import com.grassroots.entity.AgeGroup;
 import com.grassroots.entity.Athlete;
 import org.springframework.data.domain.Page;
@@ -19,10 +20,18 @@ public interface AthleteRepository extends JpaRepository<Athlete, Long> {
     Optional<Athlete> findByUserEmail(String email);
 
     /**
-     * Optional multi-filter search. A null value for any param disables that filter.
+     * Optional multi-filter search with fetch join on user to eliminate N+1 queries.
+     * Dedicated countQuery prevents in-memory pagination warnings.
      */
-    @Query("""
+    @Query(value = """
             SELECT a FROM Athlete a
+            JOIN FETCH a.user u
+            WHERE (:sport    IS NULL OR LOWER(a.sport) = LOWER(:sport))
+              AND (:state    IS NULL OR LOWER(a.state) = LOWER(:state))
+              AND (:ageGroup IS NULL OR a.ageGroup = :ageGroup)
+            """,
+            countQuery = """
+            SELECT COUNT(a) FROM Athlete a
             WHERE (:sport    IS NULL OR LOWER(a.sport) = LOWER(:sport))
               AND (:state    IS NULL OR LOWER(a.state) = LOWER(:state))
               AND (:ageGroup IS NULL OR a.ageGroup = :ageGroup)
@@ -35,11 +44,26 @@ public interface AthleteRepository extends JpaRepository<Athlete, Long> {
     );
 
     /**
-     * Lightweight fetch for map pins — all athletes that have coordinates.
+     * Optimized map pin projection fetching only needed pin coordinates & name.
+     * Supports optional viewport bounding box (minLat, maxLat, minLng, maxLng)
+     * without loading entire Athlete or PerformanceMetric object graphs.
      */
     @Query("""
-            SELECT a FROM Athlete a
+            SELECT new com.grassroots.dto.MapPinResponse(
+                a.id, u.name, a.sport, a.city, a.latitude, a.longitude
+            )
+            FROM Athlete a
+            JOIN a.user u
             WHERE a.latitude IS NOT NULL AND a.longitude IS NOT NULL
+              AND (:minLat IS NULL OR a.latitude >= :minLat)
+              AND (:maxLat IS NULL OR a.latitude <= :maxLat)
+              AND (:minLng IS NULL OR a.longitude >= :minLng)
+              AND (:maxLng IS NULL OR a.longitude <= :maxLng)
             """)
-    List<Athlete> findAllForMap();
+    List<MapPinResponse> findMapPins(
+            @Param("minLat") Double minLat,
+            @Param("maxLat") Double maxLat,
+            @Param("minLng") Double minLng,
+            @Param("maxLng") Double maxLng
+    );
 }

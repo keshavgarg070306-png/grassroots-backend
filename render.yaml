@@ -4,7 +4,7 @@ services:
     env: docker
     region: oregon
     plan: free
-    healthCheckPath: /
+    healthCheckPath: /actuator/health
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: prod
@@ -22,16 +22,26 @@ services:
         fromDatabase:
           name: grassroots-db
           property: database
-      - key: SPRING_DATASOURCE_USERNAME
+      - key: DB_USERNAME
         fromDatabase:
           name: grassroots-db
           property: user
-      - key: SPRING_DATASOURCE_PASSWORD
+      - key: DB_PASSWORD
         fromDatabase:
           name: grassroots-db
           property: password
       - key: JWT_SECRET
         generateValue: true
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: SCOUT_REGISTRATION_SECRET
+        generateValue: true
+      - key: FRONTEND_OAUTH_REDIRECT_URI
+        value: https://grassroots-radar.onrender.com/oauth2/redirect
 
 databases:
   - name: grassroots-db

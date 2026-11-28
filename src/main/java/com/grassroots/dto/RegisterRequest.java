@@ -20,4 +20,11 @@ public class RegisterRequest {
 
     @NotNull(message = "Role is required")
     private Role role;
+
+    private String scoutSecret;
+
+    private String sport;
+    private String ageGroup;
+    private String city;
+    private String state;
 }
