@@ -15,6 +15,10 @@ public class ReelResponse {
     private Long id;
     private Long athleteId;
     private String athleteName;
+    private String sport;
+    private String city;
+    private String state;
+    private String photoUrl;
     private String videoUrl;
     private String description;
     private String aiMetadata;

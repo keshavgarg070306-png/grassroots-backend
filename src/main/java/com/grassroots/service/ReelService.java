@@ -99,15 +99,20 @@ public class ReelService {
     }
 
     private ReelResponse mapToResponse(Reel reel, boolean isLiked) {
+        Athlete athlete = reel.getAthlete();
         return ReelResponse.builder()
                 .id(reel.getId())
-                .athleteId(reel.getAthlete().getId())
-                .athleteName(reel.getAthlete().getUser().getName())
+                .athleteId(athlete != null ? athlete.getId() : null)
+                .athleteName(athlete != null && athlete.getUser() != null ? athlete.getUser().getName() : "Athlete")
+                .sport(athlete != null && athlete.getSport() != null ? athlete.getSport() : "Cricket")
+                .city(athlete != null ? athlete.getCity() : null)
+                .state(athlete != null ? athlete.getState() : null)
+                .photoUrl(athlete != null ? athlete.getPhotoUrl() : null)
                 .videoUrl(reel.getVideoUrl())
                 .description(reel.getDescription())
                 .aiMetadata(reel.getAiMetadata())
-                .likesCount(reel.getLikesCount())
-                .sharesCount(reel.getSharesCount())
+                .likesCount(reel.getLikesCount() != null ? reel.getLikesCount() : 0)
+                .sharesCount(reel.getSharesCount() != null ? reel.getSharesCount() : 0)
                 .isLikedByMe(isLiked)
                 .createdAt(reel.getCreatedAt())
                 .build();
