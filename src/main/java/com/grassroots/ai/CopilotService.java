@@ -98,17 +98,23 @@ public class CopilotService {
                             ? "Previous conversation:\n" + conversationContext + "\nCurrent question: " + request.getQuery()
                             : request.getQuery();
 
+                    org.springframework.security.core.context.SecurityContext securityContext = SecurityContextHolder.getContext();
                     ExecutorService executor = Executors.newSingleThreadExecutor();
-                    Future<ChatResponse> future = executor.submit(() ->
-                            chatClient.prompt()
+                    Future<ChatResponse> future = executor.submit(() -> {
+                        SecurityContextHolder.setContext(securityContext);
+                        try {
+                            return chatClient.prompt()
                                     .system(systemPrompt)
                                     .user(fullUserMessage)
                                     .tools(tools)
                                     .call()
-                                    .chatResponse()
-                    );
+                                    .chatResponse();
+                        } finally {
+                            SecurityContextHolder.clearContext();
+                        }
+                    });
 
-                    ChatResponse chatResponse = future.get(Math.min(timeoutSeconds, 8), TimeUnit.SECONDS);
+                    ChatResponse chatResponse = future.get(timeoutSeconds, TimeUnit.SECONDS);
                     executor.shutdown();
 
                     String answer = chatResponse.getResult().getOutput().getText();

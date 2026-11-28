@@ -172,7 +172,7 @@ public class ScoutingTools {
         long start = System.currentTimeMillis();
 
         try {
-            List<ShortlistResponse> shortlist = shortlistService.getMyShortlist();
+            List<com.grassroots.entity.Shortlist> shortlist = shortlistRepository.findByScoutId(scoutUserId);
 
             if (shortlist.isEmpty()) {
                 String result = "Your shortlist is empty. You haven't shortlisted any athletes yet.";
@@ -185,10 +185,14 @@ public class ScoutingTools {
             sb.append(String.format("Your shortlist contains %d athletes:\n", shortlist.size()));
 
             shortlist.forEach(s -> {
+                Athlete a = s.getAthlete();
+                String athleteName = (a != null && a.getUser() != null && a.getUser().getName() != null)
+                        ? a.getUser().getName()
+                        : (a != null ? "Athlete #" + a.getId() : "Unknown");
                 sb.append(String.format("- Athlete ID: %d | Name: %s | Sport: %s | Location: %s, %s\n",
-                        s.getAthleteId(), s.getAthleteName(), s.getSport(),
-                        s.getCity() != null ? s.getCity() : "N/A",
-                        s.getState() != null ? s.getState() : "N/A"));
+                        a != null ? a.getId() : 0, athleteName, a != null ? a.getSport() : "N/A",
+                        (a != null && a.getCity() != null) ? a.getCity() : "N/A",
+                        (a != null && a.getState() != null) ? a.getState() : "N/A"));
             });
 
             String result = sb.toString();
