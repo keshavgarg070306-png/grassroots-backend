@@ -45,13 +45,14 @@ public class SearchService {
             throw new IllegalArgumentException("Page size must be between 1 and 100");
         }
 
-        // Normalise blanks to null so the JPQL "IS NULL" check skips the filter
-        String sportParam = StringUtils.hasText(sport) ? sport.trim() : null;
-        String stateParam = StringUtils.hasText(state) ? state.trim() : null;
+        // Normalise blanks, "null", "all", "none" to null so the JPQL "IS NULL" check skips the filter
+        String sportParam = normalizeParam(sport);
+        String stateParam = normalizeParam(state);
         AgeGroup ageGroupParam = null;
-        if (StringUtils.hasText(ageGroup)) {
+        String normalizedAgeGroup = normalizeParam(ageGroup);
+        if (normalizedAgeGroup != null) {
             try {
-                ageGroupParam = AgeGroup.valueOf(ageGroup.trim().toUpperCase());
+                ageGroupParam = AgeGroup.valueOf(normalizedAgeGroup.toUpperCase());
             } catch (IllegalArgumentException e) {
                 throw new IllegalArgumentException(
                         "Invalid ageGroup value: '" + ageGroup +
@@ -84,6 +85,19 @@ public class SearchService {
     }
 
     // Mappers
+
+    private String normalizeParam(String param) {
+        if (!StringUtils.hasText(param)) return null;
+        String trimmed = param.trim();
+        if (trimmed.equalsIgnoreCase("null") ||
+                trimmed.equalsIgnoreCase("all") ||
+                trimmed.equalsIgnoreCase("none") ||
+                trimmed.equalsIgnoreCase("undefined") ||
+                trimmed.equalsIgnoreCase("n/a")) {
+            return null;
+        }
+        return trimmed;
+    }
 
     private AthleteSearchResponse toSearchResponse(Athlete a) {
         return AthleteSearchResponse.builder()

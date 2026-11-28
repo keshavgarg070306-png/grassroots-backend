@@ -3,6 +3,7 @@ package com.grassroots.ai;
 import com.grassroots.dto.AthleteProfileResponse;
 import com.grassroots.dto.ShortlistResponse;
 import com.grassroots.entity.AgeGroup;
+import com.grassroots.entity.Athlete;
 import com.grassroots.repository.ShortlistRepository;
 import com.grassroots.service.AthleteService;
 import com.grassroots.service.SearchService;
