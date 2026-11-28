@@ -43,6 +43,36 @@ public interface AthleteRepository extends JpaRepository<Athlete, Long> {
             Pageable pageable
     );
 
+    @Query(value = """
+            SELECT a FROM Athlete a
+            JOIN FETCH a.user u
+            WHERE (:sport    IS NULL OR LOWER(a.sport) = LOWER(:sport))
+              AND (:position IS NULL OR LOWER(a.position) LIKE LOWER(CONCAT('%', :position, '%')))
+              AND (:state    IS NULL OR LOWER(a.state) = LOWER(:state))
+              AND (:city     IS NULL OR LOWER(a.city) = LOWER(:city))
+              AND (:ageGroup IS NULL OR a.ageGroup = :ageGroup)
+              AND (:query    IS NULL OR (LOWER(u.name) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(u.username) LIKE LOWER(CONCAT('%', :query, '%'))))
+            """,
+            countQuery = """
+            SELECT COUNT(a) FROM Athlete a
+            JOIN a.user u
+            WHERE (:sport    IS NULL OR LOWER(a.sport) = LOWER(:sport))
+              AND (:position IS NULL OR LOWER(a.position) LIKE LOWER(CONCAT('%', :position, '%')))
+              AND (:state    IS NULL OR LOWER(a.state) = LOWER(:state))
+              AND (:city     IS NULL OR LOWER(a.city) = LOWER(:city))
+              AND (:ageGroup IS NULL OR a.ageGroup = :ageGroup)
+              AND (:query    IS NULL OR (LOWER(u.name) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(u.username) LIKE LOWER(CONCAT('%', :query, '%'))))
+            """)
+    Page<Athlete> searchAthletesAdvanced(
+            @Param("sport")    String sport,
+            @Param("position") String position,
+            @Param("state")    String state,
+            @Param("city")     String city,
+            @Param("ageGroup") AgeGroup ageGroup,
+            @Param("query")    String query,
+            Pageable pageable
+    );
+
     /**
      * Optimized map pin projection fetching only needed pin coordinates & name.
      * Supports optional viewport bounding box (minLat, maxLat, minLng, maxLng)

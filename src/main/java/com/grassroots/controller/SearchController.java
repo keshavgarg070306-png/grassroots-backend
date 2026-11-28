@@ -2,6 +2,7 @@ package com.grassroots.controller;
 
 import com.grassroots.dto.AthleteSearchResponse;
 import com.grassroots.dto.MapPinResponse;
+import com.grassroots.entity.User;
 import com.grassroots.service.SearchService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -10,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -20,7 +22,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/search")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('SCOUT')")
+@PreAuthorize("hasAnyRole('SCOUT', 'ATHLETE', 'ADMIN')")
 @Tag(name = "Search", description = "Athlete search and geospatial map queries")
 @SecurityRequirement(name = "bearerAuth")
 public class SearchController {
@@ -30,18 +32,22 @@ public class SearchController {
     /**
      * Paginated athlete search with optional filters.
      *
-     * GET /api/search/athletes?sport=Football&state=Maharashtra&ageGroup=U19&page=0&size=12
+     * GET /api/search/athletes?sport=Football&position=Striker&state=Maharashtra&city=Mumbai&ageGroup=U19&query=john&page=0&size=12
      */
     @GetMapping("/athletes")
-    @Operation(summary = "Search athletes by sport, state, and age group with validated pagination")
+    @Operation(summary = "Search athletes by sport, position, state, city, age group, and query with validated pagination")
     public ResponseEntity<Page<AthleteSearchResponse>> searchAthletes(
             @RequestParam(required = false)               String sport,
+            @RequestParam(required = false)               String position,
             @RequestParam(required = false)               String state,
+            @RequestParam(required = false)               String city,
             @RequestParam(required = false)               String ageGroup,
+            @RequestParam(required = false)               String query,
             @RequestParam(defaultValue = "0")             int page,
-            @RequestParam(defaultValue = "12")            int size
+            @RequestParam(defaultValue = "12")            int size,
+            @AuthenticationPrincipal                      User currentUser
     ) {
-        return ResponseEntity.ok(searchService.searchAthletes(sport, state, ageGroup, page, size));
+        return ResponseEntity.ok(searchService.searchAthletes(sport, position, state, city, ageGroup, query, page, size, currentUser));
     }
 
     /**

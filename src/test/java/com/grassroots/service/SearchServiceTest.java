@@ -7,6 +7,9 @@ import com.grassroots.entity.Athlete;
 import com.grassroots.entity.Role;
 import com.grassroots.entity.User;
 import com.grassroots.repository.AthleteRepository;
+import com.grassroots.repository.FollowRepository;
+import com.grassroots.repository.ReelRepository;
+import com.grassroots.repository.ShortlistRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,6 +33,15 @@ public class SearchServiceTest {
 
     @Mock
     private AthleteRepository athleteRepository;
+
+    @Mock
+    private FollowRepository followRepository;
+
+    @Mock
+    private ReelRepository reelRepository;
+
+    @Mock
+    private ShortlistRepository shortlistRepository;
 
     @InjectMocks
     private SearchService searchService;
@@ -69,6 +81,22 @@ public class SearchServiceTest {
         assertEquals(1, response.getTotalElements());
         assertEquals("Jane Athlete", response.getContent().get(0).getName());
         assertEquals("Football", response.getContent().get(0).getSport());
+    }
+
+    @Test
+    void searchAthletesAdvanced_HappyPath_ReturnsPaginatedResultsWithSocialStats() {
+        Page<Athlete> page = new PageImpl<>(List.of(mockAthlete));
+        when(athleteRepository.searchAthletesAdvanced(eq("Football"), eq("Striker"), eq("Illinois"), eq("Chicago"), eq(AgeGroup.U19), eq("Jane"), any(PageRequest.class)))
+                .thenReturn(page);
+        when(reelRepository.countByAthleteId(100L)).thenReturn(5L);
+        when(followRepository.countByFollowingId(1L)).thenReturn(42L);
+
+        Page<AthleteSearchResponse> response = searchService.searchAthletes("Football", "Striker", "Illinois", "Chicago", "U19", "Jane", 0, 10, null);
+
+        assertNotNull(response);
+        assertEquals(1, response.getTotalElements());
+        assertEquals(5L, response.getContent().get(0).getPostsCount());
+        assertEquals(42L, response.getContent().get(0).getFollowersCount());
     }
 
     @Test
