@@ -64,6 +64,7 @@ public class AuthServiceTest {
         mockUser = User.builder()
                 .id(1L)
                 .name("John Doe")
+                .username("johndoe")
                 .email("john@example.com")
                 .passwordHash("hashed_password")
                 .role(Role.ATHLETE)

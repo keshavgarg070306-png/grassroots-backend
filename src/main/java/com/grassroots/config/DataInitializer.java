@@ -50,7 +50,6 @@ public class DataInitializer implements CommandLineRunner {
                     .videoUrl("https://res.cloudinary.com/demo/video/upload/v1631530605/sample.mp4")
                     .description("Cover Drive & Front Foot Defense against 140km/h pace in State Semis #cricket")
                     .likesCount(1240)
-                    .aiMetadata("{\"sport\":\"Cricket\",\"scoutTier\":\"Tier-1 Elite Prospect\"}")
                     .status(ReelStatus.READY)
                     .build();
             reelRepository.save(r1);

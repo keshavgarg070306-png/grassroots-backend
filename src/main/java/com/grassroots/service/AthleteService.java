@@ -1,6 +1,5 @@
 package com.grassroots.service;
 
-import com.grassroots.ai.EmbeddingService;
 import com.grassroots.dto.AthleteProfileRequest;
 import com.grassroots.dto.AthleteProfileResponse;
 import com.grassroots.entity.Athlete;
@@ -31,9 +30,6 @@ public class AthleteService {
     private final UserRepository userRepository;
     private final PerformanceMetricRepository metricRepository;
 
-    @Autowired(required = false)
-    private EmbeddingService embeddingService;
-
     @Caching(evict = {
         @CacheEvict(value = "athleteProfiles", key = "#result.id"),
         @CacheEvict(value = "searchResults", allEntries = true)
@@ -62,11 +58,6 @@ public class AthleteService {
         athlete.setLongitude(request.getLongitude());
 
         Athlete savedAthlete = athleteRepository.save(athlete);
-
-        // Sync embedding vector when profile is created/updated
-        if (embeddingService != null) {
-            embeddingService.indexAthlete(savedAthlete);
-        }
 
         return toResponse(savedAthlete, true);
     }
@@ -114,10 +105,6 @@ public class AthleteService {
                     metricRepository.save(pm);
                 }
             }
-        }
-
-        if (embeddingService != null) {
-            embeddingService.indexAthlete(athlete);
         }
 
         return toResponse(athlete, true);

@@ -120,18 +120,18 @@ public class UploadPipelineTest {
     @Test
     @WithMockUser(username = "ranjit.video@example.com", roles = {"ATHLETE"})
     void uploadVideo_OversizedFile_ReturnsBadRequest() throws Exception {
-        // File size: 11MB (exceeds 10MB limit)
+        // File size: 101MB (exceeds 100MB limit)
         MockMultipartFile oversizedVideo = new MockMultipartFile(
                 "file",
                 "huge.mp4",
                 "video/mp4",
-                new byte[11 * 1024 * 1024]
+                new byte[101 * 1024 * 1024]
         );
 
         mockMvc.perform(multipart("/api/upload/video")
                         .file(oversizedVideo))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("File size exceeds the maximum limit of 10MB"));
+                .andExpect(jsonPath("$.error").value("File size exceeds the maximum limit of 100MB"));
 
         // Assert no Reel was created in the database
         assertEquals(0, reelRepository.count());

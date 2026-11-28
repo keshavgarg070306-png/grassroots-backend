@@ -198,7 +198,7 @@ public class AuthService {
                 unique = candidate + (counter++);
             }
             user.setUsername(unique);
-            user = userRepository.save(user);
+            userRepository.save(user);
         }
 
         String jwtToken = jwtUtil.generateToken(user.getEmail(), user.getRole().name());
