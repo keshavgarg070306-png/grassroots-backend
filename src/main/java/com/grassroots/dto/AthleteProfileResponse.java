@@ -20,11 +20,19 @@ public class AthleteProfileResponse {
     // User info
     private Long userId;
     private String name;
+    private String username;
     private String email;
 
-    // Profile info
+    // Sports info
     private String sport;
     private AgeGroup ageGroup;
+    private String position;
+    private String experience;
+    private String preferredStyle;
+    private String achievements;
+    private String coverImageUrl;
+
+    // Location & Bio
     private String city;
     private String state;
     private String bio;
@@ -32,6 +40,14 @@ public class AthleteProfileResponse {
     private String photoUrl;
     private Double latitude;
     private Double longitude;
+
+    // Social stats
+    private long postsCount;
+    private long followersCount;
+    private long followingCount;
+    private long connectionsCount;
+    private boolean isFollowedByMe;
+    private String connectionStatus; // NONE, PENDING, ACCEPTED, REJECTED
 
     // Performance Metrics
     private List<MetricDTO> metrics;

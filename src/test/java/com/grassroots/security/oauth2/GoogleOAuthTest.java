@@ -39,6 +39,7 @@ public class GoogleOAuthTest {
 
     @Mock private UserRepository userRepository;
     @Mock private AthleteRepository athleteRepository;
+    @Mock private com.grassroots.repository.ScoutProfileRepository scoutProfileRepository;
     @Mock private PasswordEncoder passwordEncoder;
     @Mock private OAuth2ExchangeCodeStore exchangeCodeStore;
     @Mock private JwtUtil jwtUtil;
@@ -198,7 +199,7 @@ public class GoogleOAuthTest {
     @DisplayName("Exchange Endpoint: AuthService exchanges code for JWT AuthResponse")
     void authService_ExchangeOAuth2Code_Success() {
         AuthService authService = new AuthService(
-                userRepository, athleteRepository, passwordEncoder, jwtUtil, null, null, null, null, exchangeCodeStore
+                userRepository, athleteRepository, scoutProfileRepository, passwordEncoder, jwtUtil, null, null, null, null, exchangeCodeStore
         );
         OAuth2ExchangeCodeStore.ExchangeRecord record = new OAuth2ExchangeCodeStore.ExchangeRecord(
                 "player@radar.com", "ATHLETE", "Player One", java.time.Instant.now().plusSeconds(60)
@@ -218,7 +219,7 @@ public class GoogleOAuthTest {
     @DisplayName("Exchange Endpoint: invalid or consumed code throws IllegalArgumentException")
     void authService_ExchangeOAuth2Code_InvalidCode_ThrowsException() {
         AuthService authService = new AuthService(
-                userRepository, athleteRepository, passwordEncoder, jwtUtil, null, null, null, null, exchangeCodeStore
+                userRepository, athleteRepository, scoutProfileRepository, passwordEncoder, jwtUtil, null, null, null, null, exchangeCodeStore
         );
         when(exchangeCodeStore.consumeCode("invalid-code")).thenReturn(null);
 

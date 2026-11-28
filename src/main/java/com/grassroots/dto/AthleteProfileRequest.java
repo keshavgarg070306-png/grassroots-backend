@@ -14,6 +14,12 @@ public class AthleteProfileRequest {
     @NotNull(message = "Age group is required")
     private AgeGroup ageGroup;
 
+    private String position;
+    private String experience;
+    private String preferredStyle;
+    private String achievements;
+    private String coverImageUrl;
+
     private String city;
     private String state;
     private String bio;

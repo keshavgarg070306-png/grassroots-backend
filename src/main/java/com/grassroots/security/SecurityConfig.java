@@ -54,6 +54,9 @@ public class SecurityConfig {
                         .requestMatchers("/uploads/**").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/info").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/athletes/{id:\\d+}").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/users/profile/**").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/scouts/{id:\\d+}").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/reels/feed").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
                         .anyRequest().authenticated())
                 .oauth2Login(oauth2 -> oauth2

@@ -24,6 +24,7 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final AthleteRepository athleteRepository;
+    private final com.grassroots.repository.ScoutProfileRepository scoutProfileRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
@@ -55,8 +56,30 @@ public class AuthService {
             }
         }
 
+        String requestedUsername = request.getUsername();
+        String finalUsername;
+        if (requestedUsername != null && !requestedUsername.isBlank()) {
+            finalUsername = requestedUsername.trim().toLowerCase();
+            if (!finalUsername.matches("^[a-zA-Z0-9_]{3,30}$")) {
+                throw new IllegalArgumentException("Username must be between 3 and 30 alphanumeric characters or underscores.");
+            }
+            if (userRepository.existsByUsername(finalUsername)) {
+                throw new IllegalArgumentException("Username '" + finalUsername + "' is already taken.");
+            }
+        } else {
+            String candidate = normalizedEmail.split("@")[0].replaceAll("[^a-zA-Z0-9_]", "").toLowerCase();
+            if (candidate.length() < 3) candidate = "user_" + candidate;
+            if (candidate.length() > 25) candidate = candidate.substring(0, 25);
+            finalUsername = candidate;
+            int counter = 1;
+            while (userRepository.existsByUsername(finalUsername)) {
+                finalUsername = candidate + (counter++);
+            }
+        }
+
         User user = User.builder()
                 .name(declaredName)
+                .username(finalUsername)
                 .email(normalizedEmail)
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
                 .role(request.getRole())
@@ -64,6 +87,16 @@ public class AuthService {
                 .provider("LOCAL")
                 .build();
         user = userRepository.save(user);
+
+        if (user.getRole() == Role.SCOUT) {
+            com.grassroots.entity.ScoutProfile scoutProfile = com.grassroots.entity.ScoutProfile.builder()
+                    .user(user)
+                    .organization("")
+                    .specialization("")
+                    .bio("")
+                    .build();
+            scoutProfileRepository.save(scoutProfile);
+        }
 
         if (user.getRole() == Role.ATHLETE) {
             String chosenSport = (request.getSport() != null && !request.getSport().isBlank())
@@ -102,6 +135,7 @@ public class AuthService {
                 .token(jwtToken)
                 .email(user.getEmail())
                 .name(user.getName())
+                .username(user.getUsername())
                 .role(user.getRole().name())
                 .requiresVerification(false)
                 .message("Account initialized successfully! Welcome to Grassroots Radar.")
@@ -155,11 +189,24 @@ public class AuthService {
         User user = userRepository.findByEmail(normalizedEmail)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
+        if (user.getUsername() == null || user.getUsername().isBlank()) {
+            String candidate = normalizedEmail.split("@")[0].replaceAll("[^a-zA-Z0-9_]", "").toLowerCase();
+            if (candidate.length() < 3) candidate = "user_" + candidate;
+            String unique = candidate;
+            int counter = 1;
+            while (userRepository.existsByUsername(unique)) {
+                unique = candidate + (counter++);
+            }
+            user.setUsername(unique);
+            user = userRepository.save(user);
+        }
+
         String jwtToken = jwtUtil.generateToken(user.getEmail(), user.getRole().name());
 
         return AuthResponse.builder()
                 .token(jwtToken)
                 .name(user.getName())
+                .username(user.getUsername())
                 .email(user.getEmail())
                 .role(user.getRole().name())
                 .requiresVerification(false)

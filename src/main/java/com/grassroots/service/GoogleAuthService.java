@@ -94,10 +94,20 @@ public class GoogleAuthService {
             }
             return userRepository.save(existing);
         }).orElseGet(() -> {
+            String usernameCandidate = finalEmail.split("@")[0].replaceAll("[^a-zA-Z0-9_]", "").toLowerCase();
+            if (usernameCandidate.length() < 3) usernameCandidate = "user_" + usernameCandidate;
+            if (usernameCandidate.length() > 25) usernameCandidate = usernameCandidate.substring(0, 25);
+            String uniqueUsername = usernameCandidate;
+            int counter = 1;
+            while (userRepository.existsByUsername(uniqueUsername)) {
+                uniqueUsername = usernameCandidate + (counter++);
+            }
+
             // New user registration: SAFE default Role.ATHLETE (NEVER privileged SCOUT)
             User newUser = User.builder()
                     .email(finalEmail)
                     .name(finalName)
+                    .username(uniqueUsername)
                     .passwordHash(passwordEncoder.encode(UUID.randomUUID().toString()))
                     .role(Role.ATHLETE)
                     .emailVerified(true)
@@ -122,6 +132,7 @@ public class GoogleAuthService {
         return AuthResponse.builder()
                 .token(token)
                 .name(user.getName())
+                .username(user.getUsername())
                 .email(user.getEmail())
                 .role(user.getRole().name())
                 .requiresVerification(false)

@@ -48,6 +48,11 @@ public class AthleteService {
 
         athlete.setSport(request.getSport());
         athlete.setAgeGroup(request.getAgeGroup());
+        athlete.setPosition(request.getPosition());
+        athlete.setExperience(request.getExperience());
+        athlete.setPreferredStyle(request.getPreferredStyle());
+        athlete.setAchievements(request.getAchievements());
+        athlete.setCoverImageUrl(request.getCoverImageUrl());
         athlete.setCity(request.getCity());
         athlete.setState(request.getState());
         athlete.setBio(request.getBio());
@@ -135,9 +140,15 @@ public class AthleteService {
                 .id(athlete.getId())
                 .userId(athlete.getUser().getId())
                 .name(athlete.getUser().getName())
+                .username(athlete.getUser().getUsername())
                 .email(includePrivateInfo ? athlete.getUser().getEmail() : null)
                 .sport(athlete.getSport())
                 .ageGroup(athlete.getAgeGroup())
+                .position(athlete.getPosition())
+                .experience(athlete.getExperience())
+                .preferredStyle(athlete.getPreferredStyle())
+                .achievements(athlete.getAchievements())
+                .coverImageUrl(athlete.getCoverImageUrl())
                 .city(athlete.getCity())
                 .state(athlete.getState())
                 .bio(athlete.getBio())

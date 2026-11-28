@@ -32,6 +32,15 @@ public class Athlete {
     @Column(nullable = false)
     private AgeGroup ageGroup;
 
+    private String position;
+    private String experience;
+    private String preferredStyle;
+    
+    @Column(columnDefinition = "TEXT")
+    private String achievements;
+    
+    private String coverImageUrl;
+
     private String city;
     private String state;
 

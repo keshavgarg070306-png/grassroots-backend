@@ -15,6 +15,7 @@ public class DataInitializer implements CommandLineRunner {
 
     private final UserRepository userRepository;
     private final AthleteRepository athleteRepository;
+    private final ScoutProfileRepository scoutProfileRepository;
     private final ReelRepository reelRepository;
     private final PerformanceMetricRepository metricRepository;
     private final PasswordEncoder passwordEncoder;
@@ -25,6 +26,7 @@ public class DataInitializer implements CommandLineRunner {
         if (!userRepository.existsByEmail("ranjit@example.com")) {
             User u1 = User.builder()
                     .name("Ranjit Bajaj")
+                    .username("ranjit")
                     .email("ranjit@example.com")
                     .passwordHash(passwordEncoder.encode("password"))
                     .role(Role.ATHLETE)
@@ -65,6 +67,7 @@ public class DataInitializer implements CommandLineRunner {
         if (!userRepository.existsByEmail("arjun@example.com")) {
             User u2 = User.builder()
                     .name("Arjun Singh")
+                    .username("arjun")
                     .email("arjun@example.com")
                     .passwordHash(passwordEncoder.encode("password"))
                     .role(Role.ATHLETE)
@@ -93,6 +96,7 @@ public class DataInitializer implements CommandLineRunner {
         if (!userRepository.existsByEmail("jose@gmail.com")) {
             User s1 = User.builder()
                     .name("Senior Scout Jose")
+                    .username("jose_scout")
                     .email("jose@gmail.com")
                     .passwordHash(passwordEncoder.encode("password"))
                     .role(Role.SCOUT)
@@ -100,12 +104,24 @@ public class DataInitializer implements CommandLineRunner {
                     .provider("LOCAL")
                     .build();
             userRepository.save(s1);
+
+            ScoutProfile sp1 = ScoutProfile.builder()
+                    .user(s1)
+                    .organization("North Zone Talent Academy")
+                    .specialization("Cricket & Football Talent Scout")
+                    .location("Chandigarh, India")
+                    .experience("12 years scouting domestic leagues")
+                    .bio("Dedicated to discovering top grassroots athletes across North India.")
+                    .phonePublic(false)
+                    .build();
+            scoutProfileRepository.save(sp1);
         }
 
         // 4. Ensure Keshav Garg athlete profile exists across restarts
         if (!userRepository.existsByEmail("keshavgarg070306@gmail.com")) {
             User k = User.builder()
                     .name("Keshav Garg")
+                    .username("keshavgarg")
                     .email("keshavgarg070306@gmail.com")
                     .passwordHash(passwordEncoder.encode("password"))
                     .role(Role.ATHLETE)
