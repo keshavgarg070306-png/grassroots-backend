@@ -102,6 +102,29 @@ public class DataInitializer implements CommandLineRunner {
             userRepository.save(s1);
         }
 
+        // 4. Ensure Keshav Garg athlete profile exists across restarts
+        if (!userRepository.existsByEmail("keshavgarg070306@gmail.com")) {
+            User k = User.builder()
+                    .name("Keshav Garg")
+                    .email("keshavgarg070306@gmail.com")
+                    .passwordHash(passwordEncoder.encode("password"))
+                    .role(Role.ATHLETE)
+                    .emailVerified(true)
+                    .provider("GOOGLE")
+                    .build();
+            userRepository.save(k);
+
+            Athlete ak = Athlete.builder()
+                    .user(k)
+                    .sport("Cricket")
+                    .ageGroup(AgeGroup.U19)
+                    .city("Delhi")
+                    .state("Delhi")
+                    .bio("Top order batsman & wicket keeper prospect.")
+                    .build();
+            athleteRepository.save(ak);
+        }
+
         System.out.println("Demo seed accounts successfully ensured (verified)! Ranjit Bajaj set to Cricket.");
     }
 }
