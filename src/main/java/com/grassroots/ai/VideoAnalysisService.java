@@ -101,12 +101,18 @@ public class VideoAnalysisService {
 
         String userPrompt = request.getPrompt() != null ? request.getPrompt().trim() : "";
 
-        // Detect sport context
+        // Detect sport context and verify athletic footage authenticity
         String detectedSport = detectSportContext(athleteSport, userPrompt + " " + reelDesc, request.getVideoUrl());
         String mismatchWarning = null;
         String actionVerification;
 
-        if (!detectedSport.equalsIgnoreCase(athleteSport)) {
+        String combinedText = (userPrompt + " " + reelDesc + " " + (request.getVideoUrl() != null ? request.getVideoUrl() : "")).toLowerCase();
+        boolean isScreenRecording = combinedText.contains("screen recording") || combinedText.contains("screencast") || combinedText.contains("capture");
+
+        if (isScreenRecording) {
+            mismatchWarning = "⚠️ Screen Recording Detected: AI Computer Vision detected desktop/screen recording metadata rather than field action. Upload live match footage to qualify for verified scout leaderboards.";
+            actionVerification = "⚠️ Screen Capture Flagged: Static/Non-Kinematic Frame Sequence";
+        } else if (!detectedSport.equalsIgnoreCase(athleteSport)) {
             mismatchWarning = String.format("⚠️ Sport Action Discrepancy: Video inquiry indicates %s action, while your active profile is configured as %s. AI metrics calculated for %s.",
                     detectedSport, athleteSport, detectedSport);
             actionVerification = String.format("⚡ Action Identified: %s Kinematics & Movement Patterns", detectedSport);

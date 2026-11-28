@@ -45,8 +45,8 @@ public class UploadController {
     private final AthleteRepository athleteRepository;
     private final ReelRepository reelRepository;
 
-    private static final long MAX_VIDEO_SIZE = 10 * 1024 * 1024; // 10MB
-    private static final long MAX_PHOTO_SIZE = 5 * 1024 * 1024;  // 5MB
+    private static final long MAX_VIDEO_SIZE = 100 * 1024 * 1024; // 100MB
+    private static final long MAX_PHOTO_SIZE = 10 * 1024 * 1024;  // 10MB
 
     private static final Set<String> ALLOWED_VIDEO_TYPES = Set.of(
             "video/mp4", "video/quicktime", "video/x-msvideo", "video/x-matroska", "video/webm"
@@ -71,7 +71,7 @@ public class UploadController {
         // 2. Validate File Size
         if (file.getSize() > MAX_VIDEO_SIZE) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("error", "File size exceeds the maximum limit of 10MB"));
+                    .body(Map.of("error", "File size exceeds the maximum limit of 100MB"));
         }
 
         // 3. Validate File Type
