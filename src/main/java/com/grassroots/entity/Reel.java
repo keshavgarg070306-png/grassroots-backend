@@ -28,6 +28,13 @@ public class Reel {
     @Column(nullable = false)
     private String videoUrl;
 
+    @Builder.Default
+    @Column(length = 20)
+    private String mediaType = "VIDEO"; // "VIDEO" or "PHOTO"
+
+    private String thumbnailUrl;
+    private String location;
+
     private String description;
 
     @Column(columnDefinition = "TEXT")
@@ -38,6 +45,9 @@ public class Reel {
 
     @Builder.Default
     private Integer sharesCount = 0;
+
+    @Builder.Default
+    private Integer commentsCount = 0;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

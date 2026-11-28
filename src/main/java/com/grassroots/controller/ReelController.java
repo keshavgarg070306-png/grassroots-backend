@@ -31,6 +31,29 @@ public class ReelController {
         return ResponseEntity.ok(reelService.getTalentFeed(user));
     }
 
+    @GetMapping("/feed")
+    @Operation(summary = "Get the talent feed (explicit /feed alias)")
+    public ResponseEntity<List<ReelResponse>> getFeedAlias() {
+        User user = getCurrentUser();
+        return ResponseEntity.ok(reelService.getTalentFeed(user));
+    }
+
+    @GetMapping("/athlete/{athleteId}")
+    @Operation(summary = "Get all performance posts by athlete ID")
+    public ResponseEntity<List<ReelResponse>> getAthletePosts(@PathVariable Long athleteId) {
+        User user = getCurrentUser();
+        return ResponseEntity.ok(reelService.getAthleteReels(athleteId, user));
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Delete own post (Author or Admin only)")
+    public ResponseEntity<Void> deletePost(@PathVariable Long id) {
+        User user = getCurrentUser();
+        if (user == null) return ResponseEntity.status(401).build();
+        reelService.deleteReel(id, user);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/{id}/like")
     @Operation(summary = "Toggle like on a reel")
     public ResponseEntity<Void> toggleLike(@PathVariable Long id) {

@@ -62,26 +62,41 @@ public class UploadController {
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "description", required = false) String description
     ) {
-        // 1. Validate File Presence
+        return createPost(file, description, "VIDEO", null);
+    }
+
+    @PostMapping(value = "/post", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Publish a performance post (Video or Photo) with caption and location (ATHLETE only)")
+    public ResponseEntity<Map<String, String>> createPost(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "description", required = false) String description,
+            @RequestParam(value = "mediaType", defaultValue = "VIDEO") String mediaType,
+            @RequestParam(value = "location", required = false) String location
+    ) {
         if (file == null || file.isEmpty()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Map.of("error", "No file uploaded or file is empty"));
         }
 
-        // 2. Validate File Size
-        if (file.getSize() > MAX_VIDEO_SIZE) {
+        boolean isVideo = !"PHOTO".equalsIgnoreCase(mediaType);
+        long maxSize = isVideo ? MAX_VIDEO_SIZE : MAX_PHOTO_SIZE;
+        Set<String> allowedTypes = isVideo ? ALLOWED_VIDEO_TYPES : ALLOWED_PHOTO_TYPES;
+
+        if (file.getSize() > maxSize) {
+            String limit = isVideo ? "100MB" : "10MB";
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("error", "File size exceeds the maximum limit of 100MB"));
+                    .body(Map.of("error", "File size exceeds the maximum limit of " + limit));
         }
 
-        // 3. Validate File Type
         String contentType = file.getContentType();
-        if (contentType == null || !ALLOWED_VIDEO_TYPES.contains(contentType.toLowerCase())) {
+        if (contentType == null || !allowedTypes.contains(contentType.toLowerCase())) {
+            String msg = isVideo 
+                    ? "Invalid file type. Only video files (MP4, MOV, AVI, MKV, WEBM) are allowed."
+                    : "Invalid file type. Only image files (JPEG, PNG, GIF, WEBP) are allowed.";
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("error", "Invalid file type. Only video files (MP4, MOV, AVI, MKV, WEBM) are allowed."));
+                    .body(Map.of("error", msg));
         }
 
-        // 4. Retrieve Current Athlete
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         User user = userRepository.findByEmail(email).orElse(null);
         if (user == null) {
@@ -99,27 +114,29 @@ public class UploadController {
         Reel reel = Reel.builder()
                 .athlete(athlete)
                 .videoUrl("PENDING_UPLOAD")
-                .description(description != null && !description.isBlank() ? description.trim() : "Highlight Reel")
+                .mediaType(isVideo ? "VIDEO" : "PHOTO")
+                .description(description != null && !description.isBlank() ? description.trim() : (isVideo ? "Highlight Reel" : "Performance Photo"))
+                .location(location != null && !location.isBlank() ? location.trim() : (athlete.getCity() != null ? athlete.getCity() : null))
                 .status(ReelStatus.PENDING)
                 .likesCount(0)
+                .commentsCount(0)
                 .sharesCount(0)
                 .build();
         reel = reelRepository.save(reel);
 
-        String videoUrl = null;
+        String mediaUrl = null;
 
-        // 6. Cloudinary Upload or Local Storage Fallback
         if (cloudinary != null) {
             try {
                 Map<?, ?> result = cloudinary.uploader().upload(
                         file.getBytes(),
                         ObjectUtils.asMap(
-                                "folder",        "grassroots/videos",
-                                "resource_type", "video"
+                                "folder", isVideo ? "grassroots/videos" : "grassroots/photos",
+                                "resource_type", isVideo ? "video" : "image"
                         )
                 );
-                videoUrl = (String) result.get("secure_url");
-                log.info("Uploaded video to Cloudinary: {}", videoUrl);
+                mediaUrl = (String) result.get("secure_url");
+                log.info("Uploaded media to Cloudinary: {}", mediaUrl);
             } catch (Exception e) {
                 log.warn("Cloudinary upload failed: {}", e.getMessage());
                 reel.setStatus(ReelStatus.FAILED);
@@ -128,28 +145,27 @@ public class UploadController {
                         .body(Map.of("error", "Cloudinary upload failed: " + e.getMessage(), "status", "FAILED", "reelId", reel.getId().toString()));
             }
         } else {
-            // Local File Storage Fallback when Cloudinary is not configured
             try {
-                videoUrl = saveFileLocally(file, "videos");
-                log.info("Saved video locally: {}", videoUrl);
+                mediaUrl = saveFileLocally(file, isVideo ? "videos" : "photos");
+                log.info("Saved media locally: {}", mediaUrl);
             } catch (IOException e) {
-                log.error("Local video storage failed", e);
+                log.error("Local media storage failed", e);
                 reel.setStatus(ReelStatus.FAILED);
                 reelRepository.save(reel);
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                        .body(Map.of("error", "Failed to store video locally: " + e.getMessage(), "status", "FAILED"));
+                        .body(Map.of("error", "Failed to store media locally: " + e.getMessage(), "status", "FAILED"));
             }
         }
 
-        // 8. Update Reel Status
-        reel.setVideoUrl(videoUrl);
+        reel.setVideoUrl(mediaUrl);
         reel.setStatus(ReelStatus.READY);
         reelRepository.save(reel);
 
         return ResponseEntity.ok(Map.of(
-                "url", videoUrl,
+                "url", mediaUrl,
                 "status", "READY",
-                "reelId", reel.getId().toString()
+                "reelId", reel.getId().toString(),
+                "mediaType", reel.getMediaType()
         ));
     }
 

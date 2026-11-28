@@ -14,6 +14,9 @@ public interface ReelRepository extends JpaRepository<Reel, Long> {
     @org.springframework.data.jpa.repository.Query("SELECT r FROM Reel r JOIN FETCH r.athlete a JOIN FETCH a.user u WHERE r.status = :status ORDER BY r.createdAt DESC")
     List<Reel> findByStatusOrderByCreatedAtDesc(@org.springframework.data.repository.query.Param("status") ReelStatus status);
 
+    List<Reel> findByAthleteIdOrderByCreatedAtDesc(Long athleteId);
+    long countByAthleteId(Long athleteId);
+
     @org.springframework.data.jpa.repository.Modifying
     @org.springframework.data.jpa.repository.Query("""
             UPDATE Reel r
