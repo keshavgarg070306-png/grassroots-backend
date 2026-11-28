@@ -18,7 +18,8 @@ mvn clean compile test-compile
 mvn test
 ```
 - **Expected Result**: `BUILD SUCCESS`, all tests run with 0 Failures, 0 Errors, 0 Skipped.
-- **Current Baseline Status**: **9 Failures, 1 Error** due to uncommitted working-copy modifications (see `docs/bugs/BUG-001-baseline-test-failures.md`). Must be resolved in Task 1 of Phase 1 before extending code.
+- **Current Status**: **170 Tests Run, 0 Failures, 0 Errors, 0 Skipped (BUILD SUCCESS)**.
+- All AI dependencies (`spring-ai-*`, `pgvector`, copilot/analysis endpoints) completely purged. All social platform test suites passing.
 
 ### 1.3 Target Subsystem Tests
 - **Auth & JWT Flow**:
