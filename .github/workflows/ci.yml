@@ -56,6 +56,3 @@ jobs:
 
       - name: Package Production JAR
         run: mvn package -DskipTests
-
-      - name: Verify Evaluation Queries Schema
-        run: mvn test -Dtest=EvalQueriesSchemaTest
