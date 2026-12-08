@@ -3,6 +3,7 @@ package com.grassroots.controller;
 import com.grassroots.dto.AthleteSearchResponse;
 import com.grassroots.dto.MapPinResponse;
 import com.grassroots.entity.User;
+import com.grassroots.security.CurrentUserResolver;
 import com.grassroots.service.SearchService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -11,7 +12,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -28,6 +28,7 @@ import java.util.List;
 public class SearchController {
 
     private final SearchService searchService;
+    private final CurrentUserResolver currentUserResolver;
 
     /**
      * Paginated athlete search with optional filters.
@@ -44,9 +45,9 @@ public class SearchController {
             @RequestParam(required = false)               String ageGroup,
             @RequestParam(required = false)               String query,
             @RequestParam(defaultValue = "0")             int page,
-            @RequestParam(defaultValue = "12")            int size,
-            @AuthenticationPrincipal                      User currentUser
+            @RequestParam(defaultValue = "12")            int size
     ) {
+        User currentUser = currentUserResolver.resolveCurrentUser();
         return ResponseEntity.ok(searchService.searchAthletes(sport, position, state, city, ageGroup, query, page, size, currentUser));
     }
 

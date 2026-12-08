@@ -132,6 +132,7 @@ public class AuthService {
         String jwtToken = jwtUtil.generateToken(user.getEmail(), user.getRole().name());
 
         return AuthResponse.builder()
+                .id(user.getId())
                 .token(jwtToken)
                 .email(user.getEmail())
                 .name(user.getName())
@@ -160,8 +161,10 @@ public class AuthService {
         String jwtToken = jwtUtil.generateToken(user.getEmail(), user.getRole().name());
 
         return AuthResponse.builder()
+                .id(user.getId())
                 .token(jwtToken)
                 .name(user.getName())
+                .username(user.getUsername())
                 .email(user.getEmail())
                 .role(user.getRole().name())
                 .requiresVerification(false)
@@ -204,6 +207,7 @@ public class AuthService {
         String jwtToken = jwtUtil.generateToken(user.getEmail(), user.getRole().name());
 
         return AuthResponse.builder()
+                .id(user.getId())
                 .token(jwtToken)
                 .name(user.getName())
                 .username(user.getUsername())
@@ -223,12 +227,15 @@ public class AuthService {
             throw new IllegalArgumentException("Invalid, expired, or already consumed OAuth exchange code.");
         }
 
+        User user = userRepository.findByEmail(record.getEmail()).orElse(null);
         String jwtToken = jwtUtil.generateToken(record.getEmail(), record.getRole());
 
         return AuthResponse.builder()
+                .id(user != null ? user.getId() : null)
                 .token(jwtToken)
                 .email(record.getEmail())
                 .name(record.getName())
+                .username(user != null ? user.getUsername() : null)
                 .role(record.getRole())
                 .requiresVerification(false)
                 .message("Google authentication verified. Access granted.")

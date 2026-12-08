@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 public class ReelResponse {
     private Long id;
     private Long athleteId;
+    private Long athleteUserId;
     private String athleteName;
     private String athleteUsername;
     private String sport;

@@ -96,4 +96,30 @@ class MessageServiceTest {
         assertThrows(IllegalArgumentException.class, () ->
                 messageService.sendMessage(100L, "Hello", outsider));
     }
+
+    @Test
+    void sendMessage_BlankContent_ThrowsIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class, () ->
+                messageService.sendMessage(100L, "   ", scout));
+    }
+
+    @Test
+    void markConversationAsRead_MarksUnreadIncomingMessages() {
+        DirectMessage unreadFromScout = DirectMessage.builder()
+                .id(501L)
+                .conversation(conversation)
+                .sender(scout)
+                .content("Checking in")
+                .isRead(false)
+                .createdAt(LocalDateTime.now())
+                .build();
+        when(conversationRepository.findById(100L)).thenReturn(Optional.of(conversation));
+        when(directMessageRepository.findByConversationId(eq(100L), any()))
+                .thenReturn(new org.springframework.data.domain.PageImpl<>(java.util.List.of(unreadFromScout)));
+
+        messageService.markConversationAsRead(100L, athlete);
+
+        assertTrue(unreadFromScout.isRead());
+        verify(directMessageRepository).save(unreadFromScout);
+    }
 }

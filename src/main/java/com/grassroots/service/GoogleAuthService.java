@@ -130,6 +130,7 @@ public class GoogleAuthService {
         String token = jwtUtil.generateToken(user.getEmail(), user.getRole().name());
 
         return AuthResponse.builder()
+                .id(user.getId())
                 .token(token)
                 .name(user.getName())
                 .username(user.getUsername())

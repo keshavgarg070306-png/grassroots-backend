@@ -8,6 +8,8 @@ import com.grassroots.repository.ConversationRepository;
 import com.grassroots.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +26,12 @@ public class ConnectionService {
     private final ConversationRepository conversationRepository;
     private final UserRepository userRepository;
     private final NotificationService notificationService;
+
+    @Autowired(required = false)
+    private SimpMessagingTemplate messagingTemplate;
+
+    @Autowired(required = false)
+    private MessageService messageService;
 
     @Transactional
     public ConnectionResponse sendRequest(Long athleteUserId, String notes, User scoutUser) {
@@ -88,12 +96,28 @@ public class ConnectionService {
             Conversation conversation = conversationRepository.findByConnectionId(saved.getId())
                     .orElseGet(() -> conversationRepository.save(Conversation.builder().connection(saved).build()));
 
+            if (messagingTemplate != null && messageService != null) {
+                try {
+                    messagingTemplate.convertAndSend(
+                            "/topic/user-messages/" + connection.getScout().getId(),
+                            messageService.toConversationResponse(conversation, connection.getScout())
+                    );
+                    messagingTemplate.convertAndSend(
+                            "/topic/user-messages/" + athleteUser.getId(),
+                            messageService.toConversationResponse(conversation, athleteUser)
+                    );
+                } catch (Exception e) {
+                    log.warn("Failed to broadcast conversation creation: {}", e.getMessage());
+                }
+            }
+
             try {
                 notificationService.createNotification(
                         connection.getScout(),
                         "Connection Accepted",
                         athleteUser.getName() + " accepted your connection request. Direct messaging is now unlocked.",
-                        "/scout/prospects"
+                        "/scout/messages?conversationId=" + conversation.getId(),
+                        conversation.getId()
                 );
             } catch (Exception e) {
                 log.warn("Failed to deliver connection accepted notification: {}", e.getMessage());
@@ -145,13 +169,28 @@ public class ConnectionService {
         return conn.map(this::toResponse).orElse(null);
     }
 
+    @Transactional
+    public void cancelPendingRequest(Long connectionId, User scoutUser) {
+        Connection connection = connectionRepository.findById(connectionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Connection not found with ID: " + connectionId));
+
+        if (!connection.getScout().getId().equals(scoutUser.getId()) && scoutUser.getRole() != Role.ADMIN) {
+            throw new IllegalArgumentException("You are not authorized to cancel this connection request");
+        }
+        if (connection.getStatus() != ConnectionStatus.PENDING) {
+            throw new IllegalStateException("Only pending connection requests can be cancelled");
+        }
+        connectionRepository.delete(connection);
+    }
+
     private void sendNotificationToAthlete(User athlete, User scout) {
         try {
             notificationService.createNotification(
                     athlete,
                     "Scout Connection Request",
                     scout.getName() + " sent you a connection request.",
-                    "/athlete/scout-network"
+                    "/athlete/scout-network",
+                    scout.getId()
             );
         } catch (Exception e) {
             log.warn("Failed to deliver connection request notification: {}", e.getMessage());

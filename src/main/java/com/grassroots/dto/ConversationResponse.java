@@ -18,6 +18,8 @@ public class ConversationResponse {
     private String otherUserName;
     private String otherUserUsername;
     private String otherUserRole;
+    private String otherUserPhoto;
+    private String otherUserSubtitle;
     private String lastMessage;
     private LocalDateTime lastMessageTime;
     private long unreadCount;

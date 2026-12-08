@@ -151,6 +151,7 @@ public class ReelService {
         return ReelResponse.builder()
                 .id(reel.getId())
                 .athleteId(athlete != null ? athlete.getId() : null)
+                .athleteUserId(user != null ? user.getId() : null)
                 .athleteName(user != null ? user.getName() : "Athlete")
                 .athleteUsername(user != null ? user.getUsername() : null)
                 .sport(athlete != null && athlete.getSport() != null ? athlete.getSport() : "Cricket")
